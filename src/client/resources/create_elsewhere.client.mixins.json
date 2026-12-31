@@ -3,7 +3,6 @@
   "package": "io.github.soryyyn.elsewhere.client.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
-    "AbstractPulleyRendererCableMixin",
     "AllHandleBrokenBlockMixin",
     "AllHandleUnstableStationMixin",
     "ScheduleScreenTeleportMixin",
@@ -16,12 +15,7 @@
     "ArmRendererCanisterMixin",
     "ItemFrameRendererCanisterMixin",
     "GoggleOverlayPaletteWordsMixin",
-    "KineticTooltipBehaviourCableMixin",
     "PonderTextPaletteWordsMixin",
-    "LevelRendererMistMixin",
-    "FrustumMistMixin",
-    "CameraMistMixin",
-    "SuperGlueSelectionHandlerMixin",
     "LivingEntityRendererUnstableMatterMixin",
     "LivingEntityRenderStateUnstableMatterMixin",
     "CreativeModeInventoryScreenAccessor",
@@ -36,10 +30,8 @@
     "EndermanCalmFrostMixin",
     "EntityRenderDispatcherFrostMixin",
     "EntityRendererFrostMixin",
-    "FogRendererMistMixin",
     "GameRendererGustMixin",
-    "LightmapImpactMixin",
-    "SkyRendererDepthsMixin"
+    "SkyRendererWeatherMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -9,9 +9,9 @@ import com.zurrtum.create.client.ponder.api.scene.Selection;
 import com.zurrtum.create.content.processing.basin.BasinBlockEntity;
 import com.zurrtum.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour.TankSegment;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
-import io.github.soryyyn.elsewhere.depths.pressure.Held;
-import io.github.soryyyn.elsewhere.depths.pressure.machine.DestabilizerBlockEntity;
 import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
+import io.github.soryyyn.elsewhere.pressure.Held;
+import io.github.soryyyn.elsewhere.pressure.machine.DestabilizerBlockEntity;
 import io.github.soryyyn.elsewhere.unstablematter.UnstableMatterTank;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -72,7 +72,7 @@ final class DestabilizerScenes {
         turn(scene, util, SPEED);
         PressureScenes.frost(scene, util, 10, 100, line, pump);
         scene.overlay().showText(110)
-            .text("It needs no rotation, but vacuum of strength _10_: pumped in, from the _bottom of the void_")
+            .text("It needs no rotation, but vacuum of strength _10_, pumped in from a *Void Tap*")
             .colored(PonderPalette.INPUT).pointAt(util.vector().topOf(pump)).placeNearTarget().attachKeyFrame();
         scene.idle(120);
         fill(scene, destabilizer, 10);
@@ -93,7 +93,7 @@ final class DestabilizerScenes {
             .pointAt(basinSide).placeNearTarget();
         stroke(scene, util, destabilizer, basin, 1);
         scene.overlay().showText(90)
-            .text("It takes _5 seconds_ and uses up a _tenth of a lung_ each time, so keep the pump turning")
+            .text("It takes _5 seconds_ and uses up some vacuum each time, so keep the pump turning")
             .pointAt(util.vector().topOf(pump)).placeNearTarget().attachKeyFrame();
         stroke(scene, util, destabilizer, basin, 2);
         // the rest at once, unseen under the hood: a Basin with less in it looks empty from here
@@ -117,7 +117,7 @@ final class DestabilizerScenes {
     private static void fill(CreateSceneBuilder scene, BlockPos destabilizer, int amount) {
         scene.world().modifyBlockEntity(destabilizer, DestabilizerBlockEntity.class, be -> {
             be.held().clear();
-            be.held().add(Held.BOTTOM, amount);
+            be.held().add(Held.STRONGEST, amount);
         });
     }
 

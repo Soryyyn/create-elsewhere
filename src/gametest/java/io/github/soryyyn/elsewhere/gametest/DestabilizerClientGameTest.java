@@ -4,12 +4,12 @@ import com.mojang.logging.LogUtils;
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.zurrtum.create.content.processing.basin.BasinBlockEntity;
-import io.github.soryyyn.elsewhere.client.depths.pressure.machine.DestabilizerGoggles;
-import io.github.soryyyn.elsewhere.depths.pressure.Held;
-import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumTankBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.machine.DestabilizerBlockEntity;
+import io.github.soryyyn.elsewhere.client.pressure.machine.DestabilizerGoggles;
+import io.github.soryyyn.elsewhere.pressure.Held;
+import io.github.soryyyn.elsewhere.pressure.PressureHolder;
+import io.github.soryyyn.elsewhere.pressure.VacuumPumpBlock;
+import io.github.soryyyn.elsewhere.pressure.VacuumTankBlockEntity;
+import io.github.soryyyn.elsewhere.pressure.machine.DestabilizerBlockEntity;
 import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
@@ -57,8 +57,8 @@ import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
- * A Destabilizer that a pump feeds with vacuum from the bottom of the void turns three pearls in the Basin two blocks below it into
- * 300 mB of Unstable Matter, with a tenth of a lung a stroke; a pump half as fast keeps it at work in long stretches; vacuum of any other
+ * A Destabilizer that a pump feeds with vacuum of strength 10 turns three pearls in the Basin two blocks below it into
+ * 300 mB of Unstable Matter, with 1 of it a stroke; a pump half as fast keeps it at work in long stretches; vacuum of any other
  * strength stays out of it, and goggles say so; without enough for a stroke it does not start, it waits with its hood down when it runs
  * empty and goes on when topped up; it leaves a full Basin and what has no recipe alone, and lets go when its Basin is taken away; saved in
  * the middle of a stroke, it goes on there; mined, it keeps its vacuum; placed on a Basin, it leaves the gap for its hood. Frost grows on
@@ -165,7 +165,7 @@ public class DestabilizerClientGameTest implements FabricClientGameTest {
         check(server.computeOnServer(s -> pearls(s, WORKS)) == 0, "and all three pearls are used up");
         check(server.computeOnServer(s -> !at(s, WORKS).lowered()), "and the hood stays up over a Basin without pearls");
         float drawn = before - server.computeOnServer(s -> tank(s, TANK).amount() + at(s, WORKS).amount());
-        check(drawn > 2.95F && drawn < 3.05F, "each pearl uses a tenth of a lung, 3 in all: " + drawn);
+        check(drawn > 2.95F && drawn < 3.05F, "each pearl uses 1, 3 in all: " + drawn);
     }
 
     /** The same line at 64 RPM, which brings a little less than a stroke draws, from an empty one on. */
@@ -265,7 +265,7 @@ public class DestabilizerClientGameTest implements FabricClientGameTest {
         check(server.computeOnServer(s -> matter(s, WAITS)) == 0, "and nothing comes out yet");
 
         // Act
-        server.runOnServer(s -> at(s, WAITS).fill(Held.BOTTOM, 10, false));
+        server.runOnServer(s -> at(s, WAITS).fill(Held.STRONGEST, 10, false));
         context.waitTicks(60);
 
         // Assert
@@ -282,9 +282,9 @@ public class DestabilizerClientGameTest implements FabricClientGameTest {
 
         // Act
         for (int stroke = 0; stroke < 11; stroke++) {
-            server.runOnServer(s -> at(s, FULL).fill(Held.BOTTOM, 10, false));
+            server.runOnServer(s -> at(s, FULL).fill(Held.STRONGEST, 10, false));
             context.waitTicks(STROKE / 2);
-            server.runOnServer(s -> at(s, FULL).fill(Held.BOTTOM, 10, false));
+            server.runOnServer(s -> at(s, FULL).fill(Held.STRONGEST, 10, false));
             context.waitTicks(STROKE / 2 + 5);
         }
 
@@ -316,7 +316,7 @@ public class DestabilizerClientGameTest implements FabricClientGameTest {
         }
     }
 
-    /** A tank with vacuum from the bottom of the void in it, half full. */
+    /** A tank with vacuum of strength 10 in it, half full. */
     private void halfFull(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         BlockPos tank = HALF.west(4);
@@ -400,11 +400,11 @@ public class DestabilizerClientGameTest implements FabricClientGameTest {
             ServerLevel level = s.overworld();
             CompoundTag tag = at(s, SAVED).saveWithFullMetadata(s.registryAccess());
             level.setBlockEntity(BlockEntity.loadStatic(SAVED, level.getBlockState(SAVED), tag, s.registryAccess()));
-            at(s, SAVED).fill(Held.BOTTOM, 10, false);
+            at(s, SAVED).fill(Held.STRONGEST, 10, false);
             return at(s, SAVED).progress();
         });
         context.waitTicks(30);
-        server.runOnServer(s -> at(s, SAVED).fill(Held.BOTTOM, 10, false));
+        server.runOnServer(s -> at(s, SAVED).fill(Held.STRONGEST, 10, false));
         context.waitTicks(40);
 
         // Assert
@@ -442,7 +442,7 @@ public class DestabilizerClientGameTest implements FabricClientGameTest {
     private static void line(ServerLevel level, BlockPos at, ItemStack items, int rpm) {
         BlockPos tank = at.west(4), pump = at.west(2);
         level.setBlockAndUpdate(tank, PressureBlocks.VACUUM_TANK.defaultBlockState());
-        ((VacuumTankBlockEntity) level.getBlockEntity(tank)).fill(Held.BOTTOM, VacuumTankBlockEntity.SIZE * 10, false);
+        ((VacuumTankBlockEntity) level.getBlockEntity(tank)).fill(Held.STRONGEST, VacuumTankBlockEntity.SIZE * 10, false);
         place(level, at, 10, items);
         for (BlockPos pipe : List.of(tank.east(), pump.east()))
             level.setBlockAndUpdate(pipe, PressureBlocks.VACUUM_LINE.defaultBlockState());
@@ -456,7 +456,7 @@ public class DestabilizerClientGameTest implements FabricClientGameTest {
         level.setBlockAndUpdate(at.below(2), block("create:basin").defaultBlockState());
         level.setBlockAndUpdate(at, PressureMachines.DESTABILIZER.defaultBlockState());
         ((BasinBlockEntity) level.getBlockEntity(at.below(2))).itemCapability.setItem(0, items);
-        ((DestabilizerBlockEntity) level.getBlockEntity(at)).fill(Held.BOTTOM, amount, false);
+        ((DestabilizerBlockEntity) level.getBlockEntity(at)).fill(Held.STRONGEST, amount, false);
     }
 
     private static DestabilizerBlockEntity at(MinecraftServer server, BlockPos at) {

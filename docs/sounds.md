@@ -48,5 +48,5 @@ FF=$(uvx --from imageio-ffmpeg python -c "import imageio_ffmpeg; print(imageio_f
 
 - Files go to `assets/create_elsewhere/sounds/<kind>/<thing>/`, and the event to `sounds.json` and
   `ElsewhereSounds`.
-- Every event the player hears gets a subtitle. Put it in `SOUNDS` in `tools/void_data.py`, which writes it to
+- Every event the player hears gets a subtitle. Put it in `SOUNDS` in `tools/weather_data.py`, which writes it to
   `en_us.json`.

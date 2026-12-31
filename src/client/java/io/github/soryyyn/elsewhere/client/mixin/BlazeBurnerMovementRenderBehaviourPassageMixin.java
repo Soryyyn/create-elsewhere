@@ -2,7 +2,7 @@ package io.github.soryyyn.elsewhere.client.mixin;
 
 import com.zurrtum.create.client.content.processing.burner.BlazeBurnerMovementRenderBehaviour;
 import com.zurrtum.create.content.contraptions.behaviour.MovementContext;
-import io.github.soryyyn.elsewhere.client.depths.pressure.station.PassageView;
+import io.github.soryyyn.elsewhere.client.pressure.station.PassageView;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;

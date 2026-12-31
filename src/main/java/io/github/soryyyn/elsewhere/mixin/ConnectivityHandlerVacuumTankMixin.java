@@ -4,7 +4,7 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
 import com.zurrtum.create.api.connectivity.ConnectivityHandler;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumTankBlockEntity;
+import io.github.soryyyn.elsewhere.pressure.VacuumTankBlockEntity;
 import java.util.Optional;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

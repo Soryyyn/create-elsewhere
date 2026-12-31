@@ -2,7 +2,7 @@ package io.github.soryyyn.elsewhere.client.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import io.github.soryyyn.elsewhere.depths.weather.FrozenMobs;
+import io.github.soryyyn.elsewhere.weather.FrozenMobs;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.world.entity.Entity;

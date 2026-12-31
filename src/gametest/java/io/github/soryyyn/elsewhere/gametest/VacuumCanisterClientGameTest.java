@@ -15,17 +15,15 @@ import com.zurrtum.create.content.kinetics.mechanicalArm.ArmBlockEntity;
 import com.zurrtum.create.content.kinetics.mechanicalArm.ArmInteractionPoint;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.zurrtum.create.content.logistics.depot.DepotBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.Held;
-import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumRegulatorBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumRegulatorBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.canister.CanisterPumpBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.canister.CanisterRackBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.canister.VacuumCanisterBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.machine.Liquid;
-import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlockEntity;
-import io.github.soryyyn.elsewhere.registry.DepthsItems;
+import io.github.soryyyn.elsewhere.pressure.Held;
+import io.github.soryyyn.elsewhere.pressure.PressureHolder;
+import io.github.soryyyn.elsewhere.pressure.VacuumPumpBlock;
+import io.github.soryyyn.elsewhere.pressure.VacuumRegulatorBlock;
+import io.github.soryyyn.elsewhere.pressure.VacuumRegulatorBlockEntity;
+import io.github.soryyyn.elsewhere.pressure.canister.CanisterPumpBlockEntity;
+import io.github.soryyyn.elsewhere.pressure.canister.CanisterRackBlockEntity;
+import io.github.soryyyn.elsewhere.pressure.canister.VacuumCanisterBlock;
+import io.github.soryyyn.elsewhere.pressure.machine.Liquid;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
@@ -155,25 +153,24 @@ public class VacuumCanisterClientGameTest implements FabricClientGameTest {
         List<String> seen = server.computeOnServer(s -> {
             ServerLevel level = s.overworld();
             List<String> said = new ArrayList<>();
-            tank(level, at, 0, Held.BOTTOM);
-            click(s, at, canister(FULL, Held.BOTTOM), false);
+            tank(level, at, 0, Held.STRONGEST);
+            click(s, at, canister(FULL, Held.STRONGEST), false);
             said.add(both(s, at));
             click(s, at, hand(s), false);
             said.add(both(s, at));
-            tank(level, at, 60, Held.BOTTOM);
+            tank(level, at, 60, Held.STRONGEST);
             click(s, at, canister(20, 5), false);
             said.add(both(s, at));
             click(s, at, canister(8, 5), true);
             said.add(both(s, at));
-            click(s, at, canister(8, Held.BOTTOM), true);
+            click(s, at, canister(8, Held.STRONGEST), true);
             said.add(both(s, at));
-            level.setBlockAndUpdate(at, PressureMachines.CRYSTALLIZATION_CHAMBER.defaultBlockState());
-            ((CrystallizationChamberBlockEntity) level.getBlockEntity(at)).add(new ItemStack(DepthsItems.HADALITE_DUST));
-            click(s, at, canister(FULL, Held.BOTTOM), false);
+            level.setBlockAndUpdate(at, PressureMachines.DESTABILIZER.defaultBlockState());
+            click(s, at, canister(FULL, Held.STRONGEST), false);
             said.add(both(s, at));
             level.setBlockAndUpdate(at, PressureMachines.CONDENSER.defaultBlockState());
             holder(s, at).held().add(Liquid.WATER.strength, 15);
-            click(s, at, canister(20, Held.BOTTOM), false);
+            click(s, at, canister(20, Held.STRONGEST), false);
             said.add(both(s, at));
             click(s, at, canister(20, Liquid.WATER.strength), false);
             said.add(both(s, at));
@@ -187,7 +184,7 @@ public class VacuumCanisterClientGameTest implements FabricClientGameTest {
         check(seen.get(2).equals("20.0 | 60.0") && seen.get(3).equals("8.0 | 60.0"),
             "a canister of strength 5 gives nothing to a tank of strength 10, and sneaking takes nothing from it: " + seen.get(2) + ", " + seen.get(3));
         check(seen.get(4).equals("40.0 | 28.0"), "but sneaking, one of the same strength fills up from it: " + seen.get(4));
-        check(seen.get(5).equals("20.0 | 20.0"), "a machine takes as much as it holds: " + seen.get(5));
+        check(seen.get(5).equals("30.0 | 10.0"), "a machine takes as much as it holds: " + seen.get(5));
         check(seen.get(6).equals("20.0 | 15.0") && seen.get(7).equals("35.0 | 0.0"),
             "and one that only gives fills a canister that is not empty, if that has its strength: " + seen.get(6) + ", " + seen.get(7));
     }
@@ -200,14 +197,14 @@ public class VacuumCanisterClientGameTest implements FabricClientGameTest {
         int[] counts = server.computeOnServer(s -> {
             ServerPlayer player = player(s);
             player.setGameMode(GameType.SURVIVAL);
-            tank(s.overworld(), at, 80, Held.BOTTOM);
+            tank(s.overworld(), at, 80, Held.STRONGEST);
             click(s, at, new ItemStack(PressureBlocks.VACUUM_CANISTER, 5), false);
             int left = hand(s).getCount(), full = 0;
             for (ItemStack stack : player.getInventory())
                 if (holds(stack) == FULL && stack.getMaxStackSize() == 1)
                     full += stack.getCount();
-            tank(s.overworld(), at, 0, Held.BOTTOM);
-            click(s, at, canister(FULL, Held.BOTTOM), false);
+            tank(s.overworld(), at, 0, Held.STRONGEST);
+            click(s, at, canister(FULL, Held.STRONGEST), false);
             boolean stacks = ItemStack.isSameItemSameComponents(hand(s), new ItemStack(PressureBlocks.VACUUM_CANISTER)) && hand(s).getMaxStackSize() == 16;
             clear(s);
             player.setGameMode(GameType.CREATIVE);
@@ -275,23 +272,23 @@ public class VacuumCanisterClientGameTest implements FabricClientGameTest {
             for (BlockPos wall : BlockPos.betweenClosed(at.offset(-2, 0, 1), at.offset(3, 2, 1)))
                 level.setBlockAndUpdate(wall, Blocks.SMOOTH_STONE.defaultBlockState());
             level.setBlockAndUpdate(at, AllBlocks.DEPOT.defaultBlockState());
-            ((DepotBlockEntity) level.getBlockEntity(at)).setHeldItem(new TransportedItemStack(canister(FULL, Held.BOTTOM)));
+            ((DepotBlockEntity) level.getBlockEntity(at)).setHeldItem(new TransportedItemStack(canister(FULL, Held.STRONGEST)));
             belt(level, at.east(), at.east(2), 0);
             ItemFrame frame = new ItemFrame(level, at.above(), Direction.NORTH);
-            frame.setItem(canister(FULL, Held.BOTTOM));
+            frame.setItem(canister(FULL, Held.STRONGEST));
             level.addFreshEntity(frame);
             level.addFreshEntity(new ItemEntity(level, at.getX() - 0.5, at.getY(), at.getZ() + 0.5, new ItemStack(PressureBlocks.VACUUM_CANISTER), 0, 0, 0));
             Inventory hotbar = player(s).getInventory();
             hotbar.setItem(1, new ItemStack(PressureBlocks.VACUUM_CANISTER));
             for (int quarters = 1; quarters <= 4; quarters++)
-                hotbar.setItem(1 + quarters, canister(FULL * quarters / 4F, Held.BOTTOM));
+                hotbar.setItem(1 + quarters, canister(FULL * quarters / 4F, Held.STRONGEST));
         });
         look(server, at.offset(1, 0, -2), 0, 25);
         context.waitTicks(5);
 
         // Act
         server.runOnServer(s -> {
-            TransportedItemStack rides = new TransportedItemStack(canister(20, Held.BOTTOM));
+            TransportedItemStack rides = new TransportedItemStack(canister(20, Held.STRONGEST));
             rides.beltPosition = rides.prevBeltPosition = 1;
             BeltBlockEntity belt = BeltHelper.getSegmentBE(s.overworld(), at.east()).getControllerBE();
             belt.getInventory().addItem(rides);
@@ -301,7 +298,7 @@ public class VacuumCanisterClientGameTest implements FabricClientGameTest {
         context.takeScreenshot("vacuum_canister_items");
         server.runOnServer(s -> player(s).getInventory().clearContent());
         List<Float> aside = server.computeOnServer(s -> Stream.concat(Stream.of(depot(s, at).getHeldItem()),
-            Stream.generate(() -> new TransportedItemStack(canister(20, Held.BOTTOM))).limit(20)).map(canister -> canister.angle % 90 + canister.sideOffset).distinct().toList());
+            Stream.generate(() -> new TransportedItemStack(canister(20, Held.STRONGEST))).limit(20)).map(canister -> canister.angle % 90 + canister.sideOffset).distinct().toList());
 
         // Assert
         check(aside.equals(List.of(0F)), "a canister stands straight in the middle of a belt or Depot: " + aside);
@@ -318,7 +315,7 @@ public class VacuumCanisterClientGameTest implements FabricClientGameTest {
             place(s.overworld(), site.at);
             click(s, site.at, new ItemStack(PressureBlocks.VACUUM_CANISTER, 3), false);
             said.add(canisterPump(s, site).canister().getCount() + " in, " + hand(s).getCount() + " left");
-            click(s, site.at.above(), canister(20, Held.BOTTOM), false);
+            click(s, site.at.above(), canister(20, Held.STRONGEST), false);
             said.add(holds(canisterPump(s, site).canister()) + " in, " + hand(s).getCount() + " back");
             player(s).getInventory().clearContent();
             use(s, site.at.above(), false);
@@ -393,7 +390,7 @@ public class VacuumCanisterClientGameTest implements FabricClientGameTest {
             s.overworld().setBlockAndUpdate(site.at.below(), Blocks.SMOOTH_STONE.defaultBlockState());
             s.overworld().setBlockAndUpdate(site.at.below(2), AllBlocks.MECHANICAL_BEARING.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
             place(s.overworld(), site.at);
-            put(s, site, canister(20, Held.BOTTOM));
+            put(s, site, canister(20, Held.STRONGEST));
         });
         context.waitTicks(5);
 
@@ -426,7 +423,7 @@ public class VacuumCanisterClientGameTest implements FabricClientGameTest {
         BlockPos from = site.at.west(4), to = site.at.east(4);
         Track track = track(s -> {
             ServerLevel level = s.overworld();
-            line(s, site, true, 80, Held.BOTTOM, FAST);
+            line(s, site, true, 80, Held.STRONGEST, FAST);
             place(level, site.at);
             for (BlockPos depot : List.of(from, to))
                 level.setBlockAndUpdate(depot, AllBlocks.DEPOT.defaultBlockState());
@@ -456,7 +453,7 @@ public class VacuumCanisterClientGameTest implements FabricClientGameTest {
         Site site = next();
         Track track = track(s -> {
             stand(s.overworld(), site.at.above(), 10);
-            line(s, site, true, 80, Held.BOTTOM, FAST);
+            line(s, site, true, 80, Held.STRONGEST, FAST);
         });
 
         // Act
@@ -478,7 +475,7 @@ public class VacuumCanisterClientGameTest implements FabricClientGameTest {
         Track track = track(s -> {
             ServerLevel level = s.overworld();
             place(level, site.at);
-            line(s, site, true, 80, Held.BOTTOM, FAST);
+            line(s, site, true, 80, Held.STRONGEST, FAST);
             level.setBlockAndUpdate(out, Blocks.HOPPER.defaultBlockState());
             level.setBlockAndUpdate(in, Blocks.HOPPER.defaultBlockState().setValue(HopperBlock.FACING, Direction.WEST));
         });
@@ -487,7 +484,7 @@ public class VacuumCanisterClientGameTest implements FabricClientGameTest {
         track.after(25, s -> {
             Container hopper = hopper(s, in);
             hopper.setItem(0, new ItemStack(Blocks.COBBLESTONE, 2));
-            hopper.setItem(1, canister(FULL, Held.BOTTOM));
+            hopper.setItem(1, canister(FULL, Held.STRONGEST));
             hopper.setItem(2, new ItemStack(PressureBlocks.VACUUM_CANISTER, 2));
         }).then(s -> inside(hopper(s, out)).size() == 2);
 
@@ -507,13 +504,13 @@ public class VacuumCanisterClientGameTest implements FabricClientGameTest {
         Track track = track(s -> {
             ServerLevel level = s.overworld();
             rack(level, rack, ItemStack.EMPTY);
-            line(s, site, false, 0, Held.BOTTOM, FAST);
+            line(s, site, false, 0, Held.STRONGEST, FAST);
             level.setBlockAndUpdate(out, Blocks.HOPPER.defaultBlockState());
             belt(level, first, rack.west(), 64);
         });
 
         // Act
-        track.after(25, s -> put(s.overworld(), first, canister(20, Held.BOTTOM))).after(30, s -> put(s.overworld(), first, canister(10, Held.BOTTOM)))
+        track.after(25, s -> put(s.overworld(), first, canister(20, Held.STRONGEST))).after(30, s -> put(s.overworld(), first, canister(10, Held.STRONGEST)))
             .then(s -> inside(hopper(s, out)).stream().mapToInt(ItemStack::getCount).sum() == 2);
 
         // Assert
@@ -536,7 +533,7 @@ public class VacuumCanisterClientGameTest implements FabricClientGameTest {
             rack(s.overworld(), at, ItemStack.EMPTY);
             click(s, at, new ItemStack(PressureBlocks.VACUUM_CANISTER, 3), false);
             said.add(rack(s, at).canister().getCount() + " in, " + hand(s).getCount() + " left");
-            click(s, at, canister(20, Held.BOTTOM), false);
+            click(s, at, canister(20, Held.STRONGEST), false);
             said.add(holds(rack(s, at).canister()) + " in, " + hand(s).getCount() + " back");
             clear(s);
             click(s, at, new ItemStack(PressureBlocks.VACUUM_CANISTER), true);
@@ -568,9 +565,9 @@ public class VacuumCanisterClientGameTest implements FabricClientGameTest {
         BlockPos corner = next().at, beside = corner.east(), over = corner.above(), apart = corner.east(3);
         server.runOnServer(s -> {
             rack(s.overworld(), corner, ItemStack.EMPTY);
-            rack(s.overworld(), beside, canister(FULL, Held.BOTTOM));
-            rack(s.overworld(), over, canister(20, Held.BOTTOM));
-            rack(s.overworld(), apart, canister(8, Held.BOTTOM));
+            rack(s.overworld(), beside, canister(FULL, Held.STRONGEST));
+            rack(s.overworld(), over, canister(20, Held.STRONGEST));
+            rack(s.overworld(), apart, canister(8, Held.STRONGEST));
             player(s).setItemSlot(EquipmentSlot.HEAD, AllItems.GOGGLES.getDefaultInstance());
         });
         look(server, beside.offset(0, -1, -3), 0, 0);
@@ -610,7 +607,7 @@ public class VacuumCanisterClientGameTest implements FabricClientGameTest {
         Site site = next();
         server.runOnServer(s -> {
             s.overworld().setBlockAndUpdate(site.at.below(), AllBlocks.MECHANICAL_BEARING.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
-            rack(s.overworld(), site.at, canister(20, Held.BOTTOM));
+            rack(s.overworld(), site.at, canister(20, Held.STRONGEST));
         });
         context.waitTicks(5);
 
@@ -642,10 +639,10 @@ public class VacuumCanisterClientGameTest implements FabricClientGameTest {
         List<List<Double>> held = new ArrayList<>();
         List<Boolean> free = new ArrayList<>();
         Track track = track(s -> {
-            rack(s.overworld(), racks.get(0), canister(20, Held.BOTTOM));
-            rack(s.overworld(), racks.get(1), canister(5, Held.BOTTOM));
-            rack(s.overworld(), racks.get(2), canister(10, Held.BOTTOM));
-            line(s, site, false, 0, Held.BOTTOM, FAST);
+            rack(s.overworld(), racks.get(0), canister(20, Held.STRONGEST));
+            rack(s.overworld(), racks.get(1), canister(5, Held.STRONGEST));
+            rack(s.overworld(), racks.get(2), canister(10, Held.STRONGEST));
+            line(s, site, false, 0, Held.STRONGEST, FAST);
         });
 
         // Act
@@ -672,7 +669,7 @@ public class VacuumCanisterClientGameTest implements FabricClientGameTest {
         BlockPos strong = site.at.above(), weak = strong.east();
         List<Integer> strengths = new ArrayList<>();
         Track track = track(s -> {
-            rack(s.overworld(), strong, canister(10, Held.BOTTOM));
+            rack(s.overworld(), strong, canister(10, Held.STRONGEST));
             rack(s.overworld(), weak, canister(20, 3));
             line(s, site, false, 5, 3, FAST);
             strengths.addAll(holder(s, strong).strengths());
@@ -684,7 +681,7 @@ public class VacuumCanisterClientGameTest implements FabricClientGameTest {
         // Assert
         track.asserts(server -> {
             String left = server.computeOnServer(s -> strong(rack(s, strong).canister()) + " | " + tenths(holder(s, site.tank()).amount()) + " of strength " + holder(s, site.tank()).strength());
-            check(strengths.equals(List.of(3, Held.BOTTOM)), "canisters of two strengths stand side by side: " + strengths);
+            check(strengths.equals(List.of(3, Held.STRONGEST)), "canisters of two strengths stand side by side: " + strengths);
             check(track.done() && left.equals("10.0 of strength 10 | 25.0 of strength 3"), "and a line takes from the one that fits: " + track.at + ", " + left);
         });
     }
@@ -699,7 +696,7 @@ public class VacuumCanisterClientGameTest implements FabricClientGameTest {
             ServerLevel level = s.overworld();
             rack(level, site.at, ItemStack.EMPTY);
             level.setBlockAndUpdate(site.at.above(), PressureBlocks.VACUUM_LINE.defaultBlockState());
-            line(s, site, false, 0, Held.BOTTOM, FAST);
+            line(s, site, false, 0, Held.STRONGEST, FAST);
             level.setBlockAndUpdate(site.at.above(), Block.updateFromNeighbourShapes(PressureBlocks.VACUUM_LINE.defaultBlockState(), level, site.at.above()));
             for (BlockPos depot : List.of(from, to))
                 level.setBlockAndUpdate(depot, AllBlocks.DEPOT.defaultBlockState());
@@ -708,8 +705,8 @@ public class VacuumCanisterClientGameTest implements FabricClientGameTest {
         });
 
         // Act
-        track.after(5, s -> depot(s, from).setHeldItem(new TransportedItemStack(canister(20, Held.BOTTOM)))).then(s -> onDepot(s, from).isEmpty(),
-            s -> depot(s, from).setHeldItem(new TransportedItemStack(canister(20, Held.BOTTOM)))).then(s -> !onDepot(s, to).isEmpty(), s -> {
+        track.after(5, s -> depot(s, from).setHeldItem(new TransportedItemStack(canister(20, Held.STRONGEST)))).then(s -> onDepot(s, from).isEmpty(),
+            s -> depot(s, from).setHeldItem(new TransportedItemStack(canister(20, Held.STRONGEST)))).then(s -> !onDepot(s, to).isEmpty(), s -> {
                 out.add(onDepot(s, to));
                 depot(s, to).setHeldItem(null);
             }).then(s -> !onDepot(s, to).isEmpty(), s -> out.add(onDepot(s, to)));
@@ -727,7 +724,7 @@ public class VacuumCanisterClientGameTest implements FabricClientGameTest {
         Site site = next();
         float[] holds = {0};
         Track track = track(s -> {
-            rack(s.overworld(), site.at, canister(FULL, Held.BOTTOM));
+            rack(s.overworld(), site.at, canister(FULL, Held.STRONGEST));
             s.overworld().setBlockAndUpdate(site.at.above(), PressureBlocks.ATMOSPHERIC_ENGINE.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
         });
 
@@ -743,7 +740,7 @@ public class VacuumCanisterClientGameTest implements FabricClientGameTest {
         Site site = next();
         List<ItemStack> lies = new ArrayList<>();
         String[] loaded = {""};
-        Track track = track(s -> rack(s.overworld(), site.at, canister(20, Held.BOTTOM)));
+        Track track = track(s -> rack(s.overworld(), site.at, canister(20, Held.STRONGEST)));
 
         // Act
         track.after(5, s -> {
@@ -778,7 +775,7 @@ public class VacuumCanisterClientGameTest implements FabricClientGameTest {
         // Act
         track.after(25, s -> {
             put(s, same, canister(8, 6));
-            put(s, other, canister(8, Held.BOTTOM));
+            put(s, other, canister(8, Held.STRONGEST));
         });
         track.then(s -> isDone(s, same) && isDone(s, other), s -> {
             says[0] = canisterPump(s, same).refuses();
@@ -802,7 +799,7 @@ public class VacuumCanisterClientGameTest implements FabricClientGameTest {
         Track track = track(s -> {
             ServerLevel level = s.overworld();
             place(level, site.at);
-            line(s, site, true, 80, Held.BOTTOM, 0);
+            line(s, site, true, 80, Held.STRONGEST, 0);
             level.setBlockAndUpdate(site.pump(), PressureBlocks.VACUUM_REGULATOR.defaultBlockState().setValue(VacuumRegulatorBlock.FACING, Direction.EAST));
             ((VacuumRegulatorBlockEntity) level.getBlockEntity(site.pump())).set(4);
         });
@@ -825,18 +822,18 @@ public class VacuumCanisterClientGameTest implements FabricClientGameTest {
         Track track = track(s -> {
             for (Site site : List.of(fills, unfed)) {
                 place(s.overworld(), site.at);
-                line(s, site, site == fills, site == fills ? 80 : 0, Held.BOTTOM, FAST);
+                line(s, site, site == fills, site == fills ? 80 : 0, Held.STRONGEST, FAST);
             }
         });
 
         // Act
         track.after(25, s -> {
-            takes[0] = canisterPump(s, fills).seat().canPlaceItem(0, canister(FULL, Held.BOTTOM));
+            takes[0] = canisterPump(s, fills).seat().canPlaceItem(0, canister(FULL, Held.STRONGEST));
             takes[1] = canisterPump(s, unfed).seat().canPlaceItem(0, new ItemStack(PressureBlocks.VACUUM_CANISTER));
-            takes[2] = canisterPump(s, unfed).seat().canPlaceItem(0, canister(FULL, Held.BOTTOM));
+            takes[2] = canisterPump(s, unfed).seat().canPlaceItem(0, canister(FULL, Held.STRONGEST));
             takes[3] = canisterPump(s, fills).seat().canPlaceItem(0, new ItemStack(PressureBlocks.VACUUM_CANISTER));
-            put(s, fills, canister(FULL, Held.BOTTOM));
-            put(s, unfed, canister(20, Held.BOTTOM));
+            put(s, fills, canister(FULL, Held.STRONGEST));
+            put(s, unfed, canister(20, Held.STRONGEST));
         });
         for (int i = 0; i < 40; i++)
             track.after(1, s -> gripped[0] |= canisterPump(s, fills).grips() || canisterPump(s, unfed).grips());
@@ -858,11 +855,11 @@ public class VacuumCanisterClientGameTest implements FabricClientGameTest {
         boolean[] same = {false};
         Track track = track(s -> {
             place(s.overworld(), site.at);
-            line(s, site, true, 80, Held.BOTTOM, FAST);
+            line(s, site, true, 80, Held.STRONGEST, FAST);
         });
 
         // Act
-        track.after(25, s -> put(s, site, canister(20, Held.BOTTOM))).then(s -> canisterPump(s, site).amount() > 20, s -> {
+        track.after(25, s -> put(s, site, canister(20, Held.STRONGEST))).then(s -> canisterPump(s, site).amount() > 20, s -> {
             same[0] = holder(s, site.at) == holder(s, site.at.above());
             s.overworld().removeBlock(site.pump(), false);
         }).then(s -> isDone(s, site));
@@ -882,14 +879,14 @@ public class VacuumCanisterClientGameTest implements FabricClientGameTest {
         boolean[] wait = {false};
         Track track = track(s -> {
             all.forEach(site -> place(s.overworld(), site.at));
-            line(s, dry, true, 0, Held.BOTTOM, FAST);
-            line(s, still, true, 80, Held.BOTTOM, 0);
+            line(s, dry, true, 0, Held.STRONGEST, FAST);
+            line(s, still, true, 80, Held.STRONGEST, 0);
         });
 
         // Act
-        track.after(25, s -> all.forEach(site -> put(s, site, canister(20, Held.BOTTOM)))).after(300, s -> {
+        track.after(25, s -> all.forEach(site -> put(s, site, canister(20, Held.STRONGEST)))).after(300, s -> {
             wait[0] = all.stream().allMatch(site -> canisterPump(s, site).grips());
-            tank(s.overworld(), dry.tank(), 80, Held.BOTTOM);
+            tank(s.overworld(), dry.tank(), 80, Held.STRONGEST);
             turn(s.overworld(), still.pump(), FAST);
         }).then(s -> all.stream().allMatch(site -> isDone(s, site)));
 
@@ -905,7 +902,7 @@ public class VacuumCanisterClientGameTest implements FabricClientGameTest {
         Site site = next(true);
         Track track = track(s -> {
             place(s.overworld(), site.at);
-            line(s, site, true, 80, Held.BOTTOM, FAST);
+            line(s, site, true, 80, Held.STRONGEST, FAST);
         });
 
         // Act
@@ -932,7 +929,7 @@ public class VacuumCanisterClientGameTest implements FabricClientGameTest {
         ItemStack[] taken = {ItemStack.EMPTY};
         Track track = track(s -> all.forEach(site -> {
             place(s.overworld(), site.at);
-            line(s, site, true, 80, Held.BOTTOM, FAST);
+            line(s, site, true, 80, Held.STRONGEST, FAST);
         }));
 
         // Act
@@ -1139,7 +1136,7 @@ public class VacuumCanisterClientGameTest implements FabricClientGameTest {
 
     private static void stand(ServerLevel level, BlockPos at, float holds) {
         level.setBlockAndUpdate(at, PressureBlocks.VACUUM_CANISTER.defaultBlockState());
-        PressureHolder.at(level, at).held().add(Held.BOTTOM, holds);
+        PressureHolder.at(level, at).held().add(Held.STRONGEST, holds);
     }
 
     /** One with so much of that strength in it. */
@@ -1167,8 +1164,8 @@ public class VacuumCanisterClientGameTest implements FabricClientGameTest {
         return tenths(holds(hand(server))) + " | " + tenths(holder(server, at).held().amount());
     }
 
-    private static double tenths(double lungs) {
-        return Math.round(lungs * 10) / 10.0;
+    private static double tenths(double amount) {
+        return Math.round(amount * 10) / 10.0;
     }
 
     private static List<String> said(List<ItemStack> canisters) {

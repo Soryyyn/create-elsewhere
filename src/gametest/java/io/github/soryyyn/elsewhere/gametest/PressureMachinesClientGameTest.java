@@ -10,17 +10,12 @@ import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlockEntity;
 import com.zurrtum.create.infrastructure.fluids.BucketFluidInventory;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
-import io.github.soryyyn.elsewhere.client.depths.pressure.machine.ChamberGoggles;
-import io.github.soryyyn.elsewhere.client.depths.pressure.machine.CondenserGoggles;
-import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumLineBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.machine.Liquid;
-import io.github.soryyyn.elsewhere.depths.pressure.machine.Seed;
-import io.github.soryyyn.elsewhere.registry.DepthsItems;
+import io.github.soryyyn.elsewhere.client.pressure.machine.CondenserGoggles;
+import io.github.soryyyn.elsewhere.pressure.PressureHolder;
+import io.github.soryyyn.elsewhere.pressure.VacuumLineBlock;
+import io.github.soryyyn.elsewhere.pressure.machine.CondenserBlock;
+import io.github.soryyyn.elsewhere.pressure.machine.CondenserBlockEntity;
+import io.github.soryyyn.elsewhere.pressure.machine.Liquid;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import java.util.ArrayList;
@@ -47,7 +42,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
@@ -62,22 +56,18 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
- * A Condenser turns water and potions into vacuum over heat, each of its own strength, twice as fast seething and not at all cold; a
- * Crystallization Chamber pillar grows a shard a layer from dust, water and vacuum, but only of its dust's own strength; a sixth
- * chamber starts a pillar of its own. Mined, both keep their vacuum, and explosions can destroy our blocks.
+ * A Condenser turns water and potions into vacuum over heat, each of its own strength, twice as fast seething and not at all cold. Mined,
+ * it keeps its vacuum, and explosions can destroy our blocks.
  */
 public class PressureMachinesClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final BlockPos BASE = new BlockPos(40, 160, 40);
     private static final BlockPos KINDLED = BASE.above(), SEETHING = BASE.offset(2, 1, 0), COLD = BASE.offset(4, 1, 0);
-    private static final BlockPos PILLAR = BASE.offset(7, 0, 0), BARE = BASE.offset(9, 0, 0), SIX = BASE.offset(11, 0, 0),
-        GROWS = BASE.offset(14, 0, 0);
     private static final BlockPos WATER = BASE.offset(0, 1, 12), WIND = BASE.offset(2, 1, 12), SLOW = BASE.offset(4, 1, 12), PIPED = BASE.offset(9, 1, 12);
 
     private final List<String> failures = new ArrayList<>();
@@ -97,11 +87,8 @@ public class PressureMachinesClientGameTest implements FabricClientGameTest {
             condenser(context, server);
             liquids(context, server);
             ports(context, server);
-            chamber(context, server);
-            otherStrength(context, server);
-            sixth(context, server);
             looks(context, server);
-            mined(context, server);
+            mined(server);
             blownUp(server);
         }
         if (!failures.isEmpty())
@@ -323,126 +310,10 @@ public class PressureMachinesClientGameTest implements FabricClientGameTest {
         });
     }
 
-    private void chamber(ClientGameTestContext context, TestServerContext server) {
-        // Arrange
-        server.runOnServer(s -> {
-            ServerLevel level = s.overworld();
-            for (int y = 0; y < 3; y++)
-                place(level, PILLAR.above(y));
-        });
-        context.waitTicks(2);
-        server.runOnServer(s -> {
-            chamber(s, PILLAR.above(2)).water().fill(3 * CrystallizationChamberBlockEntity.WATER);
-            chamber(s, PILLAR.above()).add(new ItemStack(DepthsItems.UMBRITE_DUST, 3));
-            chamber(s, PILLAR).fill(Seed.UMBRITE.strength, 14, false);
-        });
-
-        // Act
-        context.waitTicks(240);
-
-        // Assert
-        check(server.computeOnServer(s -> chamber(s, PILLAR.above(2)).height()) == 3, "three chambers on each other make one pillar of 3");
-        check(server.computeOnServer(s -> chamber(s, PILLAR).growing() != null), "with water, dust and vacuum a pillar grows");
-        float progress = server.computeOnServer(s -> chamber(s, PILLAR).progress());
-        check(progress > 0.08F && progress < 0.11F, "a tenth of a cycle in 12 seconds: " + progress);
-        float pressure = server.computeOnServer(s -> chamber(s, PILLAR).amount());
-        check(pressure > 13.83F && pressure < 13.87F, "using a twentieth of a lung a layer each cycle: " + pressure);
-        check(server.computeOnServer(s -> chamber(s, PILLAR).hold().getItem(CrystallizationChamberBlockEntity.DUST).isEmpty()),
-            "it takes a dust a layer");
-
-        // Act
-        server.runOnServer(s -> {
-            ServerLevel level = s.overworld();
-            CompoundTag saved = chamber(s, PILLAR).saveWithFullMetadata(s.registryAccess());
-            saved.putInt("Progress", CrystallizationChamberBlockEntity.CYCLE - 40);
-            level.setBlockEntity(BlockEntity.loadStatic(PILLAR, level.getBlockState(PILLAR), saved, s.registryAccess()));
-        });
-        context.waitTicks(60);
-
-        // Assert
-        ItemStack shards = server.computeOnServer(s -> chamber(s, PILLAR).hold().getItem(CrystallizationChamberBlockEntity.SHARDS).copy());
-        check(shards.is(DepthsItems.UMBRITE_SHARD) && shards.getCount() == 3, "a cycle grows 3 Umbrite Shards in a pillar of 3: " + shards);
-        check(server.computeOnServer(s -> chamber(s, PILLAR).growing() == null), "and then it stops, out of dust");
-
-        // Act
-        server.runOnServer(s -> s.overworld().setBlockAndUpdate(PILLAR.below(), Blocks.HOPPER.defaultBlockState()));
-        context.waitTicks(40);
-
-        // Assert
-        int taken = server.computeOnServer(s -> ((HopperBlockEntity) s.overworld().getBlockEntity(PILLAR.below())).countItem(DepthsItems.UMBRITE_SHARD));
-        check(taken > 0, "a hopper under it takes the shards out: " + taken);
-    }
-
-    private void otherStrength(ClientGameTestContext context, TestServerContext server) {
-        // Arrange
-        server.runOnServer(s -> {
-            place(s.overworld(), BARE);
-            chamber(s, BARE).water().fill(CrystallizationChamberBlockEntity.WATER);
-            chamber(s, BARE).add(new ItemStack(DepthsItems.UMBRITE_DUST));
-        });
-
-        // Act
-        String nothing = brought(context, server, 0), weak = brought(context, server, 3), strong = brought(context, server, 10);
-
-        // Assert
-        check(nothing.contains("Needs vacuum 6") && !nothing.contains("too"), "Umbrite Dust needs vacuum of strength 6: " + nothing);
-        check(weak.contains("Vacuum too weak"), "goggles say that strength 3 is too weak for it: " + weak);
-        check(strong.endsWith("Vacuum too strong]"), "and that strength 10 is too strong: " + strong);
-        check(server.computeOnServer(s -> chamber(s, BARE).amount() == 0 && chamber(s, BARE).growing() == null
-            && chamber(s, BARE).hold().getItem(CrystallizationChamberBlockEntity.DUST).getCount() == 1), "neither goes in, and nothing grows");
-
-        // Act
-        float right = server.computeOnServer(s -> chamber(s, BARE).fill(6, 0.1F, false));
-        server.runOnServer(s -> chamber(s, BARE).hold().setItem(CrystallizationChamberBlockEntity.DUST, new ItemStack(DepthsItems.PELAGITE_DUST)));
-        context.waitTicks(2);
-        float left = server.computeOnServer(s -> chamber(s, BARE).amount());
-        float other = server.computeOnServer(s -> chamber(s, BARE).fill(3, 1, false));
-
-        // Assert
-        check(right == 0.1F, "vacuum of strength 6 goes in: " + right);
-        check(left == 0 && other == 1, "with Pelagite Dust instead, that goes and strength 3 fits: " + left + " left, " + other + " taken");
-    }
-
-    /** What goggles say of the bare chamber after something had vacuum of that strength for it for a while. */
-    private static String brought(ClientGameTestContext context, TestServerContext server, int strength) {
-        for (int i = 0; i < 40; i++) {
-            if (strength > 0)
-                server.runOnServer(s -> chamber(s, BARE).fill(strength, 1, false));
-            context.waitTick();
-        }
-        return context.computeOnClient(client -> {
-            List<Component> lines = new ArrayList<>();
-            new ChamberGoggles((CrystallizationChamberBlockEntity) client.level.getBlockEntity(BARE)).addToGoggleTooltip(lines, false);
-            return lines.stream().map(Component::getString).toList().toString();
-        });
-    }
-
-    private void sixth(ClientGameTestContext context, TestServerContext server) {
-        // Arrange
-        server.runOnServer(s -> {
-            for (int y = 0; y < 6; y++)
-                place(s.overworld(), SIX.above(y));
-        });
-
-        // Act
-        context.waitTicks(5);
-
-        // Assert
-        check(server.computeOnServer(s -> chamber(s, SIX).height()) == 5, "five chambers join into one pillar");
-        check(server.computeOnServer(s -> s.overworld().getBlockState(SIX.above(4)).getValue(CrystallizationChamberBlock.TOP)), "the fifth is its top");
-        check(server.computeOnServer(s -> chamber(s, SIX.above(5)).isController() && chamber(s, SIX.above(5)).height() == 1),
-            "a sixth does not join, it is a pillar of its own");
-    }
-
     private void looks(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         server.runOnServer(s -> {
             ServerLevel level = s.overworld();
-            CompoundTag saved = chamber(s, PILLAR).saveWithFullMetadata(s.registryAccess());
-            saved.putString("Growing", "umbrite");
-            saved.putInt("Layers", 3);
-            saved.putInt("Progress", CrystallizationChamberBlockEntity.CYCLE * 3 / 5);
-            level.setBlockEntity(BlockEntity.loadStatic(PILLAR, level.getBlockState(PILLAR), saved, s.registryAccess()));
             for (int x = -1; x <= 12; x += 3)
                 level.setBlockAndUpdate(BASE.offset(x, 2, -2), Blocks.LIGHT.defaultBlockState());
         });
@@ -454,37 +325,20 @@ public class PressureMachinesClientGameTest implements FabricClientGameTest {
         context.takeScreenshot(TestScreenshotOptions.of("pressure_machines").withSize(1280, 720).disableCounterPrefix());
     }
 
-    private void mined(ClientGameTestContext context, TestServerContext server) {
-        // Arrange
-        server.runOnServer(s -> {
-            place(s.overworld(), GROWS);
-            chamber(s, GROWS).water().fill(CrystallizationChamberBlockEntity.WATER);
-            chamber(s, GROWS).add(new ItemStack(DepthsItems.LITTORITE_DUST, 3));
-            chamber(s, GROWS).fill(Seed.LITTORITE.strength, 5, false);
-        });
-        context.waitTicks(10);
-        boolean growing = server.computeOnServer(s -> chamber(s, GROWS).growing() != null);
-
+    private void mined(TestServerContext server) {
         // Act
-        float chamberHeld = server.computeOnServer(s -> chamber(s, GROWS).amount());
-        float chamberPlaced = server.computeOnServer(s -> minedAndPlaced(s.overworld(), GROWS));
-        int dust = server.computeOnServer(s -> s.overworld().getEntitiesOfClass(ItemEntity.class, new AABB(GROWS).inflate(1.5)).stream()
-            .filter(item -> item.getItem().is(DepthsItems.LITTORITE_DUST)).mapToInt(item -> item.getItem().getCount()).sum());
         float condenserHeld = server.computeOnServer(s -> condenser(s, KINDLED).amount());
         float condenserPlaced = server.computeOnServer(s -> minedAndPlaced(s.overworld(), KINDLED));
 
         // Assert
-        check(growing, "a chamber with 3 Littorite Dust grows before it is mined");
-        check(chamberHeld > 4 && chamberPlaced == chamberHeld, "mined and placed again it has its vacuum: " + chamberHeld + ", " + chamberPlaced);
-        check(dust == 3, "and all 3 dust drop, the one growing too: " + dust);
         check(condenserHeld > 5 && condenserPlaced == condenserHeld,
             "a condenser mined and placed again has its vacuum: " + condenserHeld + ", " + condenserPlaced);
     }
 
     private void blownUp(TestServerContext server) {
         // Arrange
-        List<Block> blocks = Stream.of("atmospheric_engine", "cloning_chamber", "condenser", "crystallization_chamber", "destabilizer",
-            "vacuum_line", "vacuum_pump", "vacuum_tank", "void_lung").map(name -> block("create_elsewhere:" + name)).toList();
+        List<Block> blocks = Stream.of("atmospheric_engine", "cloning_chamber", "condenser", "destabilizer", "vacuum_line",
+            "vacuum_pump", "vacuum_tank").map(name -> block("create_elsewhere:" + name)).toList();
 
         // Act
         List<String> kept = server.computeOnServer(s -> blocks.stream().filter(block -> !drops(s.overworld(), block, 1_000_000F).isEmpty()).map(Block::toString).toList());
@@ -519,17 +373,8 @@ public class PressureMachinesClientGameTest implements FabricClientGameTest {
         ((BlazeBurnerBlockEntity) level.getBlockEntity(at)).isCreative = true;
     }
 
-    /** As a player places it: joined to the chambers under and over it. */
-    private static void place(ServerLevel level, BlockPos at) {
-        level.setBlockAndUpdate(at, Block.updateFromNeighbourShapes(PressureMachines.CRYSTALLIZATION_CHAMBER.defaultBlockState(), level, at));
-    }
-
     private static CondenserBlockEntity condenser(MinecraftServer server, BlockPos at) {
         return (CondenserBlockEntity) server.overworld().getBlockEntity(at);
-    }
-
-    private static CrystallizationChamberBlockEntity chamber(MinecraftServer server, BlockPos at) {
-        return (CrystallizationChamberBlockEntity) server.overworld().getBlockEntity(at);
     }
 
     private static Block block(String id) {

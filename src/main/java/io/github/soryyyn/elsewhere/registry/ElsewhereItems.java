@@ -1,7 +1,6 @@
 package io.github.soryyyn.elsewhere.registry;
 
 import io.github.soryyyn.elsewhere.CreateElsewhere;
-import io.github.soryyyn.elsewhere.depths.pressure.AbyssalGlueItem;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.UnaryOperator;
@@ -41,9 +40,6 @@ public final class ElsewhereItems {
 
     private ElsewhereItems() {
     }
-
-    /** Glues like Super Glue, and holds what it glued against the pressure of the void. */
-    public static final AbyssalGlueItem ABYSSAL_GLUE = register("abyssal_glue", AbyssalGlueItem::new);
 
     public static void register() {
     }

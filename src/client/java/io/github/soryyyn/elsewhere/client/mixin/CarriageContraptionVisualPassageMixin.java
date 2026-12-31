@@ -5,7 +5,7 @@ import com.zurrtum.create.client.content.contraptions.render.OrientedContraption
 import com.zurrtum.create.client.content.trains.entity.CarriageContraptionVisual;
 import com.zurrtum.create.client.flywheel.api.visualization.VisualizationContext;
 import com.zurrtum.create.content.trains.entity.CarriageContraptionEntity;
-import io.github.soryyyn.elsewhere.client.depths.pressure.station.PassageView;
+import io.github.soryyyn.elsewhere.client.pressure.station.PassageView;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 

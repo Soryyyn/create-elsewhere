@@ -2,9 +2,9 @@ package io.github.soryyyn.elsewhere.gametest;
 
 import com.mojang.logging.LogUtils;
 import io.github.soryyyn.elsewhere.client.compat.jei.ElsewhereJeiPlugin;
-import io.github.soryyyn.elsewhere.registry.DepthsBlocks;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import io.github.soryyyn.elsewhere.registry.MachineParts;
+import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -66,11 +66,10 @@ public class JeiClientGameTest implements FabricClientGameTest {
     private static void machineParts(ClientGameTestContext context, List<String> failures) {
         // Arrange
         Map<Item, String> made = new LinkedHashMap<>();
-        made.put(DepthsBlocks.HULL_CASING.asItem(), "create:item_application");
+        made.put(PressureBlocks.HULL_CASING.asItem(), "create:item_application");
         made.put(MachineParts.AIRTIGHT_SEAL, "create:sequenced_assembly");
         made.put(MachineParts.ONE_WAY_VALVE, "create:sequenced_assembly");
         made.put(MachineParts.LEATHER_PRESSURE_INDICATOR, "create:sequenced_assembly");
-        made.put(MachineParts.DRIFTSILVER_SHEET, "create:pressing");
         made.put(MachineParts.MATTER_CELL, "create:sequenced_assembly");
         made.put(ElsewhereItems.END_STONE_DUST, "create:crushing");
         made.put(ElsewhereItems.STABILIZED_MATTER, "create:mixing");

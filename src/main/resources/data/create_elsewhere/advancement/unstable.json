@@ -1,5 +1,5 @@
 {
-  "parent": "create_elsewhere:rock_bottom",
+  "parent": "create_elsewhere:root",
   "criteria": {
     "unstable": {
       "trigger": "create_elsewhere:destabilized"

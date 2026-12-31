@@ -1,6 +1,6 @@
 package io.github.soryyyn.elsewhere.gametest;
 
-import io.github.soryyyn.elsewhere.depths.pressure.Held;
+import io.github.soryyyn.elsewhere.pressure.Held;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;

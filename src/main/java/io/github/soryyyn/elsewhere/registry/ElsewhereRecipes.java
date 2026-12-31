@@ -1,7 +1,7 @@
 package io.github.soryyyn.elsewhere.registry;
 
 import io.github.soryyyn.elsewhere.CreateElsewhere;
-import io.github.soryyyn.elsewhere.depths.pressure.machine.DestabilizingRecipe;
+import io.github.soryyyn.elsewhere.pressure.machine.DestabilizingRecipe;
 import net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;

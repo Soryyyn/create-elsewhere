@@ -1,6 +1,6 @@
 package io.github.soryyyn.elsewhere.mixin;
 
-import io.github.soryyyn.elsewhere.depths.weather.Weathers;
+import io.github.soryyyn.elsewhere.weather.Weathers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.state.BlockState;

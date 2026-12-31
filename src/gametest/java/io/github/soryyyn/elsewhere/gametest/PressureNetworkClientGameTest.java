@@ -3,16 +3,15 @@ package io.github.soryyyn.elsewhere.gametest;
 import com.mojang.logging.LogUtils;
 import com.zurrtum.create.client.infrastructure.model.WrapperBlockStateModel;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.Frost;
-import io.github.soryyyn.elsewhere.depths.pressure.Held;
-import io.github.soryyyn.elsewhere.depths.pressure.LineRun;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumTankBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumTankBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.AtmosphericEngineBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumLineBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.VoidLungBlockEntity;
+import io.github.soryyyn.elsewhere.pressure.Frost;
+import io.github.soryyyn.elsewhere.pressure.Held;
+import io.github.soryyyn.elsewhere.pressure.LineRun;
+import io.github.soryyyn.elsewhere.pressure.VacuumTankBlock;
+import io.github.soryyyn.elsewhere.pressure.VacuumTankBlockEntity;
+import io.github.soryyyn.elsewhere.pressure.AtmosphericEngineBlockEntity;
+import io.github.soryyyn.elsewhere.pressure.VacuumLineBlock;
+import io.github.soryyyn.elsewhere.pressure.VacuumPumpBlock;
+import io.github.soryyyn.elsewhere.pressure.VacuumPumpBlockEntity;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import java.util.ArrayList;
@@ -47,14 +46,13 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.slf4j.Logger;
 
 /**
- * Vacuum goes from a tank through pipes and a pump into a lung, whichever way the pump turns, and back when it is
+ * Vacuum goes from a tank through pipes and a pump into another tank, whichever way the pump turns, and back when it is
  * turned round, but never into vacuum of another strength; an engine runs only on the holder at its back, as strong as that until it is
- * empty; the stronger the vacuum in a line, the thicker its frost, also while nothing moves; vacuum lines do not join Create's; a mined tank keeps what it holds, and
- * those of older worlds get a strength; a pipe wears a flange where it meets a holder.
+ * empty; the stronger the vacuum in a line, the thicker its frost, also while nothing moves; vacuum lines do not
+ * join Create's; a mined tank keeps what it holds, and those of older worlds get a strength; a pipe wears a flange where it meets a holder.
  */
 public class PressureNetworkClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
-    /** Above the void, where a lung does not fill by itself. */
     private static final BlockPos LINE = new BlockPos(3200, 10, 0), ENGINE = LINE.south(6), JOIN = LINE.south(12), MINED = LINE.south(18), SHARED = LINE.north(10),
         APART = LINE.south(24), MIXED = LINE.south(30), OLD = LINE.south(36), FROSTED = LINE.north(20);
 
@@ -88,7 +86,7 @@ public class PressureNetworkClientGameTest implements FabricClientGameTest {
             throw new AssertionError("Pressure network test failed: " + failures);
     }
 
-    /** Tank, two lines, the pump, two lines, a lung: west to east. */
+    /** Tank, two lines, the pump, two lines, another tank: west to east. */
     private void pumped(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         server.runOnServer(s -> {
@@ -97,11 +95,11 @@ public class PressureNetworkClientGameTest implements FabricClientGameTest {
             pipes(end, LINE.east(), LINE.east(2));
             pump(end, LINE.east(3), Direction.EAST);
             pipes(end, LINE.east(4), LINE.east(5));
-            lung(end, LINE.east(6), Direction.WEST);
+            tank(end, LINE.east(6), 0);
             turn(end, LINE.east(3), -64);
         });
         context.waitTicks(5);
-        float before = server.computeOnServer(s -> lung(s.getLevel(Level.END), LINE.east(6)).amount());
+        float before = server.computeOnServer(s -> tank(s.getLevel(Level.END), LINE.east(6)).amount());
 
         // Act
         context.waitTicks(100);
@@ -109,10 +107,10 @@ public class PressureNetworkClientGameTest implements FabricClientGameTest {
         // Assert
         float speed = server.computeOnServer(s -> ((VacuumPumpBlockEntity) s.getLevel(Level.END).getBlockEntity(LINE.east(3))).getSpeed());
         check(speed == 64, "a pump turned by a cog the motor turns the other way runs at 64 RPM: " + speed);
-        float moved = server.computeOnServer(s -> lung(s.getLevel(Level.END), LINE.east(6)).amount()) - before;
-        check(moved > 0.75F && moved < 0.875F, "at 64 RPM it moves what a lung holds in a minute from the tank to the lung, a twelfth of it in 5 seconds: " + moved);
+        float moved = server.computeOnServer(s -> tank(s.getLevel(Level.END), LINE.east(6)).amount()) - before;
+        check(moved > 0.75F && moved < 0.875F, "at 64 RPM it moves 10 a minute from one tank to the other, a twelfth of it in 5 seconds: " + moved);
         float left = server.computeOnServer(s -> tank(s.getLevel(Level.END), LINE).amount());
-        float there = server.computeOnServer(s -> lung(s.getLevel(Level.END), LINE.east(6)).amount());
+        float there = server.computeOnServer(s -> tank(s.getLevel(Level.END), LINE.east(6)).amount());
         check(Math.abs(left + there - 40) < 0.01F, "and nothing is lost on the way: " + left + " + " + there);
         int shown = server.computeOnServer(s -> s.getLevel(Level.END).getBlockState(LINE).getValue(VacuumTankBlock.DIAL));
         check(shown == 5, "a tank that is 49% full shows 5 of 10 on its gauge: " + shown);
@@ -122,25 +120,25 @@ public class PressureNetworkClientGameTest implements FabricClientGameTest {
         List<Integer> strengths = server.computeOnServer(s -> LineRun.of(s.getLevel(Level.END), LINE.east(5)).strengths(s.getLevel(Level.END)));
         float full = server.computeOnServer(s -> LineRun.of(s.getLevel(Level.END), LINE.east()).full(s.getLevel(Level.END)));
         check(strengths.equals(List.of(10)) && Math.abs(full - left / 80) < 0.001F,
-            "the lung got the tank's strength, and a pipe reads how full what its run joins is: " + strengths + ", " + full);
+            "the other tank got its strength, and a pipe reads how full what its run joins is: " + strengths + ", " + full);
 
         // Act
         server.runOnServer(s -> turn(s.getLevel(Level.END), LINE.east(3), 64));
         context.waitTicks(45);
 
         // Assert
-        float reversed = server.computeOnServer(s -> lung(s.getLevel(Level.END), LINE.east(6)).amount());
+        float reversed = server.computeOnServer(s -> tank(s.getLevel(Level.END), LINE.east(6)).amount());
         check(reversed > there + 0.28F, "turned the other way, it still moves it to its front, as Create's pump does: " + there + " to " + reversed);
 
         // Act
         server.runOnServer(s -> face(s.getLevel(Level.END), LINE.east(3), Direction.WEST));
         context.waitTicks(25);
-        float turned = server.computeOnServer(s -> lung(s.getLevel(Level.END), LINE.east(6)).amount());
+        float turned = server.computeOnServer(s -> tank(s.getLevel(Level.END), LINE.east(6)).amount());
         context.waitTicks(40);
 
         // Assert
-        float back = turned - server.computeOnServer(s -> lung(s.getLevel(Level.END), LINE.east(6)).amount());
-        check(back > 0.28F && back < 0.35F, "turned round, it moves it back, a third of a tenth of a lung in 2 seconds: " + back);
+        float back = turned - server.computeOnServer(s -> tank(s.getLevel(Level.END), LINE.east(6)).amount());
+        check(back > 0.28F && back < 0.35F, "turned round, it moves it back, a third of 1 in 2 seconds: " + back);
 
         // Act
         server.runOnServer(s -> turn(s.getLevel(Level.END), LINE.east(3), 0));
@@ -150,44 +148,13 @@ public class PressureNetworkClientGameTest implements FabricClientGameTest {
         int[] rests = frost(server, LINE.east(), LINE.east(3), LINE.east(5));
         check(Arrays.equals(rests, new int[] {3, 3, 3}), "and they and the pump stay iced over once it stops: " + Arrays.toString(rests));
 
-        // Act
-        server.runOnServer(s -> {
-            face(s.getLevel(Level.END), LINE.east(3), Direction.EAST);
-            turn(s.getLevel(Level.END), LINE.east(3), -256);
-        });
-        context.waitTicks(130);
-
-        // Act
-        server.runOnServer(s -> {
-            lung(s.getLevel(Level.END), LINE.east(6)).drain(10);
-            face(s.getLevel(Level.END), LINE.east(6), Direction.UP);
-        });
-        context.waitTicks(25);
-        float away = server.computeOnServer(s -> lung(s.getLevel(Level.END), LINE.east(6)).amount());
-        context.waitTicks(20);
-        float still = server.computeOnServer(s -> lung(s.getLevel(Level.END), LINE.east(6)).amount());
-        List<BlockPos> joined = server.computeOnServer(s -> LineRun.of(s.getLevel(Level.END), LINE.east(5)).holders());
-        server.runOnServer(s -> face(s.getLevel(Level.END), LINE.east(6), Direction.WEST));
-        context.waitTicks(40);
-
-        // Assert
-        float again = server.computeOnServer(s -> lung(s.getLevel(Level.END), LINE.east(6)).amount());
-        check(still == away && joined.isEmpty(), "a lung whose output is turned away from its line gets no more within a second, and the line lets go of it: "
-            + away + ", " + still + ", " + joined);
-        check(again > still + 0.6F, "turned back, it fills again within a second: " + again);
-        server.runOnServer(s -> turn(s.getLevel(Level.END), LINE.east(3), 0));
     }
 
-    /** Turns a pump, or a lung. */
     private static void face(ServerLevel level, BlockPos at, Direction facing) {
         level.setBlockAndUpdate(at, level.getBlockState(at).setValue(BlockStateProperties.FACING, facing));
     }
 
-    private static void lung(ServerLevel level, BlockPos at, Direction output) {
-        level.setBlockAndUpdate(at, PressureBlocks.VOID_LUNG.defaultBlockState().setValue(BlockStateProperties.FACING, output));
-    }
-
-    /** Two tanks, each with a pump of its own, into one line to a lung. */
+    /** Two tanks, each with a pump of its own, into one line to a third. */
     private void shared(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         BlockPos other = SHARED.south(4);
@@ -201,7 +168,7 @@ public class PressureNetworkClientGameTest implements FabricClientGameTest {
             }
             for (int i = 0; i <= 4; i++)
                 pipes(end, SHARED.offset(4, 0, i));
-            lung(end, SHARED.offset(5, 0, 2), Direction.WEST);
+            tank(end, SHARED.offset(5, 0, 2), 0);
         });
 
         // Act
@@ -212,7 +179,7 @@ public class PressureNetworkClientGameTest implements FabricClientGameTest {
         context.waitTicks(130);
 
         // Assert
-        float brought = server.computeOnServer(s -> lung(s.getLevel(Level.END), SHARED.offset(5, 0, 2)).amount());
+        float brought = server.computeOnServer(s -> tank(s.getLevel(Level.END), SHARED.offset(5, 0, 2)).amount());
         check(brought > 1.9F && brought < 2.4F, "two pumps at 64 RPM bring twice as much as one: " + brought);
     }
 
@@ -488,7 +455,7 @@ public class PressureNetworkClientGameTest implements FabricClientGameTest {
         context.takeScreenshot(TestScreenshotOptions.of("pressure_network").withSize(1280, 720).disableCounterPrefix());
         int[] flanges = context.computeOnClient(client -> new int[] {flanges(client, LINE.east()), flanges(client, LINE.east(2)),
             flanges(client, LINE.east(5))});
-        check(flanges[0] > 0 && flanges[2] > 0, "a pipe wears a flange where it meets the tank and the lung: " + Arrays.toString(flanges));
+        check(flanges[0] > 0 && flanges[2] > 0, "a pipe wears a flange where it meets a tank: " + Arrays.toString(flanges));
         check(flanges[1] == 0, "but not where it meets the pump: " + flanges[1]);
     }
 
@@ -502,9 +469,8 @@ public class PressureNetworkClientGameTest implements FabricClientGameTest {
         return shown.size() - alone.size();
     }
 
-    /** Of vacuum from the bottom of the void. */
     private static void tank(ServerLevel end, BlockPos at, float amount) {
-        tank(end, at, Held.BOTTOM, amount);
+        tank(end, at, Held.STRONGEST, amount);
     }
 
     private static void tank(ServerLevel end, BlockPos at, int strength, float amount) {
@@ -514,10 +480,6 @@ public class PressureNetworkClientGameTest implements FabricClientGameTest {
 
     private static VacuumTankBlockEntity tank(Level level, BlockPos at) {
         return (VacuumTankBlockEntity) level.getBlockEntity(at);
-    }
-
-    private static VoidLungBlockEntity lung(Level level, BlockPos at) {
-        return (VoidLungBlockEntity) level.getBlockEntity(at);
     }
 
     private static int[] frost(TestServerContext server, BlockPos... at) {

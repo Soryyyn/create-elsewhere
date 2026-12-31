@@ -4,13 +4,13 @@
   "pattern": [
     " V ",
     "ETE",
-    "CMC"
+    "PMP"
   ],
   "key": {
     "V": "create_elsewhere:vacuum_line",
     "E": "create_elsewhere:airtight_seal",
     "T": "create:andesite_tunnel",
-    "C": "create_elsewhere:hadalite_shard",
+    "P": "minecraft:ender_pearl",
     "M": "create_elsewhere:matter_cell"
   },
   "result": {

@@ -12,13 +12,13 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import org.joml.Quaternionf;
 
-/** A chunk of the crystal a comet was. It is thrown far, glows, and lies on the ground for a moment. */
+/** A chunk of the ice a comet was. It is thrown far, glows, and lies on the ground for a moment. */
 public class CometShardParticle extends TerrainParticle {
     private static final int SHRINKS = 12;
     private float nearness = 1;
 
-    protected CometShardParticle(ClientLevel level, double x, double y, double z, double xa, double ya, double za, BlockState crystal) {
-        super(level, x, y, z, 0, 0, 0, crystal);
+    protected CometShardParticle(ClientLevel level, double x, double y, double z, double xa, double ya, double za, BlockState ice) {
+        super(level, x, y, z, 0, 0, 0, ice);
         setColor(1, 1, 1);
         setParticleSpeed(xa, Math.abs(ya) + 0.12, za);
         quadSize = 0.07f + random.nextFloat() * 0.13f;

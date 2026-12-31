@@ -9,7 +9,7 @@
   "key": {
     "V": "create_elsewhere:vacuum_line",
     "E": "create_elsewhere:airtight_seal",
-    "C": "create_elsewhere:hadalite_shard",
+    "C": "create:sturdy_sheet",
     "H": "create_elsewhere:hull_casing"
   },
   "result": {

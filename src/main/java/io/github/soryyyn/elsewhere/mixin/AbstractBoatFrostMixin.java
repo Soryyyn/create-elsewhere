@@ -1,7 +1,7 @@
 package io.github.soryyyn.elsewhere.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import io.github.soryyyn.elsewhere.depths.weather.Weathers;
+import io.github.soryyyn.elsewhere.weather.Weathers;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;

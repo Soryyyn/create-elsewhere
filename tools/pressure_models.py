@@ -2,16 +2,16 @@
 their detail painted (painted.py). Run: python3 -I tools/pressure_models.py [--force [sheet ...]]
 
 A machine has one texture sheet for all its parts (textures/block/<machine>.png), and twins of that sheet for its other
-states: lines and pumps with three levels of frost, a cracked lung, a glowing coil. A sheet that is
+states: lines and pumps with three levels of frost, a glowing coil. A sheet that is
 there is kept (it may have been repainted) unless --force. Changing a box or a picture moves the sheet's pictures, so that needs --force.
---force void_lung destabilizer draws only those sheets anew.
+--force condenser destabilizer draws only those sheets anew.
 
 A sheet that is "whole" has each side of its block as one picture (sides.py), and next to it an .aseprite file with all its looks,
 from which export_sheets.py writes the PNGs. The others are still packed picture by picture.
 
 Machines stand upright here: an engine's shaft, a pump's front and a line's open end point up, and the blockstates turn
 them. What the block entity renderers move is a model of its own: the engine's shaft, head and streaks, the pump's cog, the
-condenser's lid, the Destabilizer's hood, the Canister Pump's hood, the lung's bellows, the regulator's wheel and mark, the Intake's flaps, and every needle (needle_<size>.json, straight up on the north side at z 0,
+condenser's lid, the Destabilizer's hood, the Canister Pump's hood, the regulator's wheel and mark, the Intake's flaps, and every needle (needle_<size>.json, straight up on the north side at z 0,
 its pivot in the block's middle)."""
 import json
 import math
@@ -21,10 +21,8 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import aseprite  # noqa: E402
 import sides  # noqa: E402
-import void_drawings  # noqa: E402
 from png_write import png  # noqa: E402
 from painted import CLEAR, COPPER, CREAM, CREAM_SHADE, HOLE, IRON, NEEDLE, SOOT, STEEL, MIDDLE, Model, Pic, dial, glass, noise, pack, rgb, turned  # noqa: E402
-from void_textures import CABLES  # noqa: E402
 
 ID = 'create_elsewhere'
 ASSETS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'src', 'main', 'resources', 'assets', ID)
@@ -334,26 +332,6 @@ def icicles():
     sheet.write()
 
 
-def cracked(pic, _frame):
-    """The lung's rims with cracks across them, its bellows torn open, and its gauge's glass broken from one spot."""
-    if (pic.w, pic.h) == RIM:
-        for x, y in ((4, 0), (5, 1), (5, 2), (6, 3), (11, 3), (11, 2), (12, 1)):
-            pic.put(x, y, 0x08080A)
-        for x, y in ((4, 1), (6, 2), (12, 2)):
-            pic.put(x, y, STEEL[6])
-    elif (pic.w, pic.h) == FOLDS:
-        for x, y in ((4, 0), (4, 1), (5, 2), (5, 3), (6, 4), (9, 8), (10, 7), (10, 6), (11, 5)):
-            pic.put(x, y, 0x0E0A10)
-        for x, y in ((5, 1), (6, 3), (9, 7), (10, 5)):
-            pic.put(x, y, LEATHER[5])
-    elif (pic.w, pic.h) == (16, 16) and pic.rows[7][3:13] == dial(12).rows[5][1:11]:
-        for x, y in ((11, 3), (10, 4), (9, 5), (8, 5), (7, 6), (6, 5), (5, 5), (8, 7), (9, 8), (10, 8), (11, 9), (7, 8), (6, 9)):
-            pic.put(x, y, 0x2A2A30)
-        for x, y in ((8, 6), (7, 7), (9, 7), (6, 6)):
-            pic.put(x, y, 0xFFFFFF)
-    return pic
-
-
 def gauge(model, size, y, front):
     """A gauge on every side, without needles: two boxes right through the machine."""
     half, rim = size / 2 - 0.02, Pic(16, size, STEEL, 3, round=False)
@@ -372,8 +350,6 @@ def hand(size):
 
 
 NEEDLES = {8: 'needle_8', 12: 'needle_12'}
-RIM, FOLDS = (16, 4), (14, 9)
-"""The pictures of the lung's plates and of its bellows, seen from the side."""
 
 
 def gauges():
@@ -400,37 +376,6 @@ def gauges():
 
 GAUGES = {'vacuum_tank': (8, 0, -120), 'creative_vacuum_tank': (8, 0, 120)}
 """Each machine's gauges: their middle's height, how deep in from the block's side, and where the needles of its item stand."""
-
-
-def lung():
-    """Two plates and the bellows between them, which reach half a pixel into both and which the vacuum sucks in: its output on
-    top, its one gauge below. The item lies, so that its gauge shows in the inventory."""
-    sheet = Sheet('void_lung')
-    under = Pic(*RIM, IRON, 5, round=False).edge().hoop(0, STEEL)
-    over = Pic(*RIM, IRON, 5, round=False).edge().hoop(2, STEEL)
-    for pic, y in ((under, 2), (over, 0)):
-        pic.bolt(1, y, STEEL).bolt(14, y, STEEL)
-    hollow = lid(16, STEEL, panel=0).rect(2, 2, 14, 14, HOLE)
-    out = sheet.model('body')
-    out.square(0, 0, 4, under, hollow, lid(16, panel=0).paste(dial(12), 2, 2))
-    out.square(0, 12, 16, over, lid(16, panel=0).paste(mouth(10, 4, STEEL), 3, 3), hollow)
-    folds = Pic(*FOLDS, LEATHER, 3, round=False)
-    for y in range(folds.h):
-        for x in range(folds.w):
-            folds.tone(x, y, (2, 0, -2)[y % 3] - (x in (0, 13)) + (x in (3, 4)) * (y % 3 == 0))
-    bellows = sheet.model('bellows').square(1, 3.5, 12.5, folds)
-    pic, low, high = hand(12)
-    whole = sheet.model('item')
-    whole.elements += out.elements + bellows.elements
-    whole.box((low[0], low[2], low[1]), (high[0], high[2], high[1]), turn=-120, middle=(8, 0, 8), down=pic)
-    whole.elements[-1]['name'] = 'needle of the item'
-    sheet.write(cracked=(cracked, 1, ['body', 'bellows']))
-    path = os.path.join(ASSETS, 'models/block/void_lung/item.json')
-    lying = json.load(open(path))
-    write('models/block/void_lung/item.json', {**lying, 'elements': [facing(element, 'south') for element in lying['elements']]})
-    variants('void_lung', {f'facing={side},strained={"true" if strained else "false"}': ('body_cracked' if strained else 'body', turn)
-                           for side, turn in UPRIGHT.items() for strained in (False, True)})
-    item('void_lung', 'void_lung/item')
 
 
 def blend(ramp, value):
@@ -524,42 +469,6 @@ def condenser():
     parts += [{'when': {'cooking': 'true', 'liquid': liquid}, 'apply': {'model': f'{ID}:block/condenser/coil_{liquid}'}} for liquid in HOT]
     write('blockstates/condenser.json', {'multipart': parts})
     item('condenser', 'condenser/body', 'condenser/coil')
-
-
-def chamber():
-    caps, panes = Sheet('crystallization_chamber'), Sheet('crystallization_chamber_glass')
-    shapes = {'single': (True, True), 'bottom': (True, False), 'middle': (False, False), 'top': (False, True)}
-    for name, (foot, head) in shapes.items():
-        low, high = (3 if foot else 0), (13 if head else 16)
-        pane = Pic(14, high - low).rect(0, 0, 14, high - low, 0xA9CDD6, 30)
-        for y in range(pane.h):
-            for x, tone in ((0, 6), (1, 2), (12, 5), (13, 1)):
-                pane.put(x, y, STEEL[tone])
-            if 1 <= y <= 4:
-                pane.put(6 - y, y, 0xD1F6FF, 132).put(7 - y, y, 0xD1F6FF, 72)
-        if not head:
-            pane.rect(0, 0, 14, 1, STEEL[6]).rect(0, 1, 14, 2, STEEL[1])
-        panes.model(name).planes(1, low, high, pane)
-        if foot or head:
-            iron = caps.model(name)
-            iron.culled = True
-            if foot:
-                iron.square(0, 0, 2, trim(16, 2, STEEL), lid(16), lid(16))
-                iron.square(1, 2, 3, trim(14, 1), lid(14, STEEL, panel=2))
-            if head:
-                iron.square(1, 13, 14, trim(14, 1), None, lid(14))
-                iron.square(0, 14, 16, trim(16, 2, STEEL), lid(16, panel=2), lid(16))
-    caps.show('chamber', 'single')
-    caps.write()
-    panes.write()
-    parts = []
-    for name, (foot, head) in shapes.items():
-        when = {'storey': '0' if foot else '1|2|3|4', 'top': str(head).lower()}
-        parts.append({'when': when, 'apply': {'model': f'{ID}:block/crystallization_chamber_glass/{name}'}})
-        if foot or head:
-            parts.append({'when': when, 'apply': {'model': f'{ID}:block/crystallization_chamber/{name}'}})
-    write('blockstates/crystallization_chamber.json', {'multipart': parts})
-    item('crystallization_chamber', 'crystallization_chamber/single', 'crystallization_chamber_glass/single')
 
 
 OPENING = ('5677887765 6322222236 720....027 72......28 82......28 82......28 72......28 720....027 6322222236 5677887765')
@@ -794,37 +703,8 @@ def line():
             parts.append({'when': {'AND': [{side: 'true'}, {'frost': str(level)}]}, 'apply': [
                 {'model': f'{ID}:block/icicles/line_{level}_{which}', **({'y': 90 * i} if i else {})} for which in 'ab']})
         apply({'OR': [{a: 'true', b: 'true'} for i, one in enumerate(pairs) for other in pairs[i + 1:] for a in one for b in other]}, 'joint', {})
-    for name in CABLES:
-        for half, sides in (('upper', ('up', 'north', 'east')), ('lower', ('down', 'south', 'west'))):
-            for side, along in zip(sides, ('up', 'north', 'east')):
-                parts.append({'when': {'AND': [{side: 'true'}, {'cable': name}]},
-                              'apply': {'model': f'{ID}:block/{name}_cable/{half}', **UPRIGHT[along]}})
     write('blockstates/vacuum_line.json', {'multipart': parts})
     item('vacuum_line', 'vacuum_line/item')
-
-
-def cables():
-    """A cable that winds round a line once a block. Its lower half is turned along with the upper one, so that they meet."""
-    for name in CABLES:
-        sheet = Sheet(f'{name}_cable', block=False)
-        for half, bottom in (('upper', 8), ('lower', 0)):
-            sides = {}
-            for quarter, side in enumerate(('north', 'west', 'south', 'east')):
-                sides[side] = Pic(7, 8)
-                for x in range(7):
-                    for i, shade in enumerate((1, 4, 3, 0)):
-                        y = ((quarter * 7 + x) * 16 // 28 + i) % 16 - 8 + bottom
-                        if 0 <= y < 8:
-                            sides[side].put(x, y, tuple(CABLES[name][shade]))
-            sheet.model(half).box((4.5, bottom, 4.5), (11.5, bottom + 8, 11.5), **sides)
-        sheet.show('cable', 'upper', 'lower')
-        sheet.write()
-        for half in ('upper', 'lower'):
-            path = f'models/block/{name}_cable/{half}.json'
-            drawn = json.load(open(os.path.join(ASSETS, path)))
-            for element in drawn['elements']:
-                element['light_emission'] = 8
-            write(path, drawn)
 
 
 def void_tap():
@@ -1464,5 +1344,5 @@ def intake():
 
 
 if __name__ == '__main__':
-    for make in (gauges, lung, condenser, chamber, cloning, tank, icicles, pump, line, cables, void_tap, engine, destabilizer, canister, canister_pump, canister_rack, regulator, vacuum_gauge, intake):
+    for make in (gauges, condenser, cloning, tank, icicles, pump, line, void_tap, engine, destabilizer, canister, canister_pump, canister_rack, regulator, vacuum_gauge, intake):
         make()

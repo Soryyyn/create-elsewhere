@@ -4,18 +4,17 @@ import com.mojang.logging.LogUtils;
 import com.zurrtum.create.api.behaviour.display.DisplaySource;
 import com.zurrtum.create.content.contraptions.StructureTransform;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
-import io.github.soryyyn.elsewhere.ElsewhereConfig;
-import io.github.soryyyn.elsewhere.client.depths.pressure.Gauge;
-import io.github.soryyyn.elsewhere.client.depths.pressure.LineGoggles;
-import io.github.soryyyn.elsewhere.depths.pressure.Frost;
-import io.github.soryyyn.elsewhere.depths.pressure.Held;
-import io.github.soryyyn.elsewhere.depths.pressure.LineRun;
-import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumGaugeBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumGaugeBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumRegulatorBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumRegulatorBlockEntity;
+import io.github.soryyyn.elsewhere.client.pressure.Gauge;
+import io.github.soryyyn.elsewhere.client.pressure.LineGoggles;
+import io.github.soryyyn.elsewhere.pressure.Frost;
+import io.github.soryyyn.elsewhere.pressure.Held;
+import io.github.soryyyn.elsewhere.pressure.LineRun;
+import io.github.soryyyn.elsewhere.pressure.PressureHolder;
+import io.github.soryyyn.elsewhere.pressure.VacuumGaugeBlock;
+import io.github.soryyyn.elsewhere.pressure.VacuumGaugeBlockEntity;
+import io.github.soryyyn.elsewhere.pressure.VacuumPumpBlock;
+import io.github.soryyyn.elsewhere.pressure.VacuumRegulatorBlock;
+import io.github.soryyyn.elsewhere.pressure.VacuumRegulatorBlockEntity;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDisplaySources;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import java.util.ArrayList;
@@ -53,7 +52,7 @@ import org.slf4j.Logger;
 public class VacuumGaugeClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final BlockPos READS = new BlockPos(500, 80, 0), REGULATED = new BlockPos(500, 80, 6), PUMPED = new BlockPos(500, 80, 12);
-    private static final BlockPos PLACED = new BlockPos(500, 80, 20), HANGS = new BlockPos(500, -40, 6);
+    private static final BlockPos PLACED = new BlockPos(500, 80, 20);
     /** Ticks in which it has looked, and its needle has come to rest. */
     private static final int SETTLES = VacuumGaugeBlockEntity.LOOKS + 60;
 
@@ -78,7 +77,6 @@ public class VacuumGaugeClientGameTest implements FabricClientGameTest {
             placed(server);
             server.runCommand("gamemode spectator @a");
             turned(server);
-            hangs(context, server);
         }
         if (!failures.isEmpty())
             throw new AssertionError("Vacuum Gauge test failed: " + failures);
@@ -99,14 +97,14 @@ public class VacuumGaugeClientGameTest implements FabricClientGameTest {
         float rests = needle(context, gauge);
 
         // Act
-        server.runOnServer(s -> Vacuums.put(end(s), READS, Held.BOTTOM, 40));
+        server.runOnServer(s -> Vacuums.put(end(s), READS, Held.STRONGEST, 40));
         context.waitTicks(SETTLES);
         context.takeScreenshot(TestScreenshotOptions.of("vacuum_gauge").withSize(1280, 720).disableCounterPrefix());
 
         // Assert
         check(empty == 0 && rests == 0 && nothing.endsWith("No vacuum"), "in an empty line it shows 0: " + empty + ", " + rests + ", " + nothing);
         int full = strength(server, gauge), signal = signal(server, gauge);
-        check(full == 10 && signal == 10, "a tank from the bottom of the void makes it 10, and a comparator reads that: " + full + ", " + signal);
+        check(full == 10 && signal == 10, "a tank at strength 10 makes it 10, and a comparator reads that: " + full + ", " + signal);
         float points = needle(context, gauge);
         check(points > 0.98F, "its needle goes all the way: " + points);
         String shown = goggles(context, gauge);
@@ -117,7 +115,7 @@ public class VacuumGaugeClientGameTest implements FabricClientGameTest {
         check(run.holders().equals(List.of(READS)) && run.pipes().size() == 3, "the line runs through it: " + run);
 
         // Act
-        server.runOnServer(s -> PressureHolder.at(end(s), READS).drain(Held.BOTTOM, 40, false));
+        server.runOnServer(s -> PressureHolder.at(end(s), READS).drain(Held.STRONGEST, 40, false));
         context.waitTicks(SETTLES);
 
         // Assert
@@ -145,7 +143,7 @@ public class VacuumGaugeClientGameTest implements FabricClientGameTest {
         BlockPos before = REGULATED.east(), regulator = REGULATED.east(2), behind = REGULATED.east(3);
         server.runOnServer(s -> {
             end(s).setBlockAndUpdate(REGULATED, PressureBlocks.VACUUM_TANK.defaultBlockState());
-            Vacuums.put(end(s), REGULATED, Held.BOTTOM, 80);
+            Vacuums.put(end(s), REGULATED, Held.STRONGEST, 80);
             gauge(end(s), before, Direction.NORTH, Axis.X);
             end(s).setBlockAndUpdate(regulator, PressureBlocks.VACUUM_REGULATOR.defaultBlockState().setValue(VacuumRegulatorBlock.FACING, Direction.EAST));
             gauge(end(s), behind, Direction.NORTH, Axis.X);
@@ -264,30 +262,6 @@ public class VacuumGaugeClientGameTest implements FabricClientGameTest {
             long dials = Direction.Plane.HORIZONTAL.stream().filter(side -> VacuumGaugeBlock.hasDial(state, side)).count();
             check(dials == (facing.getAxis().isVertical() ? 2 : 1), "it has a dial on each side one can look at: " + dials + " on " + state);
         }
-    }
-
-    /** In the void it holds a line that hangs, as a pump does. */
-    private void hangs(ClientGameTestContext context, TestServerContext server) {
-        // Arrange
-        look(server, HANGS.getX() + 0.5, HANGS.getY() - 12, HANGS.getZ() + 18, 180, 0);
-        context.waitTicks(40);
-        server.runOnServer(s -> {
-            RigClientGameTest.string(end(s), HANGS, 25);
-            gauge(end(s), HANGS.below(12), Direction.NORTH, Axis.Y);
-        });
-
-        // Act
-        context.waitTicks(ElsewhereConfig.LINE_CREAK_TICKS + 60);
-
-        // Assert
-        List<Integer> gone = server.computeOnServer(s -> {
-            List<Integer> missing = new ArrayList<>();
-            for (int down = 0; down < 25; down++)
-                if (end(s).getBlockState(HANGS.below(down)).isAir())
-                    missing.add(down);
-            return missing;
-        });
-        check(gone.isEmpty(), "25 pieces with one in the middle hold: " + gone);
     }
 
     private static boolean is(BlockState state, Direction facing, Axis line) {

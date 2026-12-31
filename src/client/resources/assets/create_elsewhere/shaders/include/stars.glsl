@@ -31,7 +31,7 @@ int beat(float ticks) {
     return int(floor(GameTime * 24000.0 / ticks));
 }
 
-// a star's colour: most are white or the colour of the depth, a few have one of the four streaks of Unstable Matter
+// a star's colour: most are white or the weather's own, a few have one of the four streaks of Unstable Matter
 vec3 starColour(float at, vec3 own) {
     if (at < 0.46) return own;
     if (at < 0.80) return vec3(0.86, 0.87, 1.0);

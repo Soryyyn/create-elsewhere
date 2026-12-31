@@ -8,13 +8,12 @@ import com.zurrtum.create.content.contraptions.bearing.MechanicalBearingBlockEnt
 import com.zurrtum.create.content.contraptions.gantry.GantryCarriageBlock;
 import com.zurrtum.create.content.contraptions.glue.SuperGlueEntity;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
-import io.github.soryyyn.elsewhere.client.depths.pressure.intake.IntakeFlaps;
-import io.github.soryyyn.elsewhere.depths.pressure.Held;
-import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
-import io.github.soryyyn.elsewhere.depths.pressure.VoidLungBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.canister.CanisterRackBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.intake.IntakeBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.intake.IntakeBlockEntity;
+import io.github.soryyyn.elsewhere.client.pressure.intake.IntakeFlaps;
+import io.github.soryyyn.elsewhere.pressure.Held;
+import io.github.soryyyn.elsewhere.pressure.PressureHolder;
+import io.github.soryyyn.elsewhere.pressure.canister.CanisterRackBlockEntity;
+import io.github.soryyyn.elsewhere.pressure.intake.IntakeBlock;
+import io.github.soryyyn.elsewhere.pressure.intake.IntakeBlockEntity;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import java.util.ArrayList;
@@ -331,11 +330,10 @@ public class MovingIntakeClientGameTest implements FabricClientGameTest {
         check(off < 1.7, "it draws a player up to its bars: " + off);
     }
 
-    /** All that can feed it aboard: a lung, a canister, a canister in a rack, a tank without end. */
+    /** All that can feed it aboard: a canister, a canister in a rack, a tank without end. */
     private void sources(ClientGameTestContext context, TestServerContext server) {
         // Arrange
-        List<BlockState> kinds = List.of(PressureBlocks.VOID_LUNG.defaultBlockState().setValue(VoidLungBlock.FACING, Direction.UP),
-            PressureBlocks.VACUUM_CANISTER.defaultBlockState(), PressureBlocks.CANISTER_RACK.defaultBlockState(), PressureBlocks.CREATIVE_VACUUM_TANK.defaultBlockState());
+        List<BlockState> kinds = List.of(PressureBlocks.VACUUM_CANISTER.defaultBlockState(), PressureBlocks.CANISTER_RACK.defaultBlockState(), PressureBlocks.CREATIVE_VACUUM_TANK.defaultBlockState());
         go(context, server, SOURCES.offset(4, 8, 40), 180, 40);
         server.runOnServer(s -> {
             for (int i = 0; i < kinds.size(); i++) {
@@ -345,7 +343,7 @@ public class MovingIntakeClientGameTest implements FabricClientGameTest {
                 level.setBlockAndUpdate(source, kinds.get(i));
                 if (level.getBlockEntity(source) instanceof CanisterRackBlockEntity rack)
                     rack.seat().setItem(0, Vacuums.item(PressureBlocks.VACUUM_CANISTER, 7, 20));
-                else if (i < 2)
+                else if (i == 0)
                     fill(PressureHolder.at(level, source), 7, 20);
                 glue(level, source, at.offset(2, 2, 0));
                 ((IntakeBlockEntity) level.getBlockEntity(at.offset(2, 1, 0))).held().clear();
@@ -367,7 +365,7 @@ public class MovingIntakeClientGameTest implements FabricClientGameTest {
                 holds.read(intake.nbt(), "Pressure", 1000);
                 return holds.strength() + "/%.1f".formatted(holds.amount());
             }).toList().toString());
-            check(held.equals(i == 3 ? "[10/2.5]" : "[7/2.5]"), kind + " feeds it: " + held);
+            check(held.equals(i == 2 ? "[10/2.5]" : "[7/2.5]"), kind + " feeds it: " + held);
         }
     }
 

@@ -1,6 +1,6 @@
 package io.github.soryyyn.elsewhere.mixin;
 
-import io.github.soryyyn.elsewhere.depths.weather.FrozenMobs;
+import io.github.soryyyn.elsewhere.weather.FrozenMobs;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.monster.Enderman;

@@ -11,14 +11,12 @@ import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlockEntity;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
-import io.github.soryyyn.elsewhere.depths.pressure.Held;
-import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumRegulatorBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.canister.CanisterPumpBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.machine.Seed;
+import io.github.soryyyn.elsewhere.pressure.Held;
+import io.github.soryyyn.elsewhere.pressure.PressureHolder;
+import io.github.soryyyn.elsewhere.pressure.VacuumPumpBlock;
+import io.github.soryyyn.elsewhere.pressure.VacuumRegulatorBlockEntity;
+import io.github.soryyyn.elsewhere.pressure.canister.CanisterPumpBlockEntity;
+import io.github.soryyyn.elsewhere.pressure.machine.CondenserBlockEntity;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlocks;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
@@ -67,7 +65,7 @@ public class LoadClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String WANTED = System.getProperty("create_elsewhere.load", "");
     private static final BlockPos CORNER = new BlockPos(0, -59, 0);
-    private static final int SETTLES = 60, GROWS = 200, WARMS = 20, MEASURES = 200, CLEARS = 5;
+    private static final int SETTLES = 60, WARMS = 20, MEASURES = 200, CLEARS = 5;
     private static final ThreadMXBean THREADS = (ThreadMXBean) ManagementFactory.getThreadMXBean();
 
     /** So many of it, in rows of so many, so far apart. */
@@ -269,7 +267,6 @@ public class LoadClientGameTest implements FabricClientGameTest {
             for (BlockPos part : BlockPos.betweenClosed(at, at.offset(2, 7, 2)))
                 put(level, part, PressureBlocks.VACUUM_TANK);
         }));
-        all.put("lungs", new Scene(64, 8, 4, 4, (level, at) -> put(level, at, PressureBlocks.VOID_LUNG, Direction.NORTH)));
         all.put("intakes", new Scene(64, 8, 4, 4, (level, at) -> {
             put(level, at.west(), PressureBlocks.CREATIVE_VACUUM_TANK);
             put(level, at, PressureMachines.INTAKE, Direction.UP);
@@ -284,7 +281,7 @@ public class LoadClientGameTest implements FabricClientGameTest {
             ((BasinBlockEntity) level.getBlockEntity(at)).itemCapability.setItem(0, new ItemStack(Items.ENDER_PEARL, 16));
             put(level, at.above(2), PressureMachines.DESTABILIZER);
             put(level, at.above(3), PressureBlocks.CREATIVE_VACUUM_TANK);
-            PressureHolder.at(level, at.above(2)).fill(Held.BOTTOM, 10, false);
+            PressureHolder.at(level, at.above(2)).fill(Held.STRONGEST, 10, false);
         }));
         all.put("condensers", new Scene(64, 8, 4, 4, (level, at) -> {
             level.setBlockAndUpdate(at, AllBlocks.BLAZE_BURNER.defaultBlockState().setValue(BlazeBurnerBlock.HEAT_LEVEL, HeatLevel.KINDLED));
@@ -296,22 +293,15 @@ public class LoadClientGameTest implements FabricClientGameTest {
             level.setBlockAndUpdate(at, AllBlocks.BLAZE_BURNER.defaultBlockState().setValue(BlazeBurnerBlock.HEAT_LEVEL, HeatLevel.KINDLED));
             ((BlazeBurnerBlockEntity) level.getBlockEntity(at)).isCreative = true;
         }));
-        all.put("chambers", new Scene(64, 8, 4, 4, (level, at) -> {
-            put(level, at, PressureMachines.CRYSTALLIZATION_CHAMBER);
-            CrystallizationChamberBlockEntity chamber = (CrystallizationChamberBlockEntity) level.getBlockEntity(at);
-            chamber.water().fill(CrystallizationChamberBlockEntity.WATER);
-            chamber.add(new ItemStack(Seed.HADALITE.dust().orElseThrow(), 1));
-            chamber.fill(Held.BOTTOM, chamber.capacity(), false);
-        }));
         all.put("canister pumps", new Scene(64, 8, 4, 4, (level, at) -> {
             VacuumCanisterClientGameTest.place(level, at);
             put(level, at.above(2), PressureBlocks.VACUUM_TANK);
             ((CanisterPumpBlockEntity) level.getBlockEntity(at)).seat().setItem(0, new ItemStack(PressureBlocks.VACUUM_CANISTER));
-            PressureHolder.at(level, at).fill(Held.BOTTOM, 1, false);
+            PressureHolder.at(level, at).fill(Held.STRONGEST, 1, false);
         }));
         all.put("racks", new Scene(8, 4, 10, 6, (level, at) -> {
             for (BlockPos part : BlockPos.betweenClosed(at, at.offset(7, 0, 0)))
-                VacuumCanisterClientGameTest.rack(level, part, VacuumCanisterClientGameTest.canister(40, Held.BOTTOM));
+                VacuumCanisterClientGameTest.rack(level, part, VacuumCanisterClientGameTest.canister(40, Held.STRONGEST));
         }));
         all.put("voidports", new Scene(64, 4, 11, 3, (level, at) -> {
             belt(level, at);
@@ -321,16 +311,7 @@ public class LoadClientGameTest implements FabricClientGameTest {
             put(level, at, ElsewhereBlocks.CLONING_CHAMBER);
             ((CloningChamberBlockEntity) level.getBlockEntity(at)).tank().fill(2000);
         }));
-        all.put("dome growing", new Scene(1, 1, 1, 1, 0, (level, at) -> dome(level, at.offset(20, 0, 24), 256)));
-        all.put("dome slow", new Scene(1, 1, 1, 1, GROWS, (level, at) -> dome(level, at.offset(20, 0, 24), 64)));
-        all.put("dome fast", new Scene(1, 1, 1, 1, GROWS, (level, at) -> dome(level, at.offset(20, 0, 24), 256)));
-        all.put("domes joined", new Scene(4, 2, 24, 24, GROWS, (level, at) -> dome(level, at.offset(8, 0, 12), 256)));
         return all;
-    }
-
-    private static void dome(ServerLevel level, BlockPos at, int rpm) {
-        motor(level, at, Direction.UP, rpm);
-        put(level, at.above(), PressureMachines.VOID_DOME, Direction.UP);
     }
 
     private static void belt(ServerLevel level, BlockPos at) {

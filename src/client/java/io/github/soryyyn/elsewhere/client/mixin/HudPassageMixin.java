@@ -1,6 +1,6 @@
 package io.github.soryyyn.elsewhere.client.mixin;
 
-import io.github.soryyyn.elsewhere.client.depths.pressure.station.RiderView;
+import io.github.soryyyn.elsewhere.client.pressure.station.RiderView;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;

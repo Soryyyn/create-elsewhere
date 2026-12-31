@@ -6,7 +6,7 @@ import com.zurrtum.create.client.ponder.api.PonderPalette;
 import com.zurrtum.create.client.ponder.api.scene.SceneBuilder;
 import com.zurrtum.create.client.ponder.api.scene.SceneBuildingUtil;
 import com.zurrtum.create.client.ponder.api.scene.Selection;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumRegulatorBlockEntity;
+import io.github.soryyyn.elsewhere.pressure.VacuumRegulatorBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;

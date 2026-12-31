@@ -2,9 +2,7 @@ package io.github.soryyyn.elsewhere.gametest;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
-import io.github.soryyyn.elsewhere.client.depths.dome.VoidDomeRenderer;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
-import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -23,14 +21,13 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Our machines on Create's shafts, one for every direction and for even and odd places, where Create turns shafts an eighth of
+ * Atmospheric Engines on Create's shafts, one for every direction and for even and odd places, where Create turns shafts an eighth of
  * their sides apart. Screenshots (shaft_*) of each where the two meet, some as an overstressed network tints them.
  */
 public class ShaftsClientGameTest implements FabricClientGameTest {
@@ -38,17 +35,13 @@ public class ShaftsClientGameTest implements FabricClientGameTest {
     /** Ticks the server falls behind: at the motor's 16 RPM a shaft turns 43 degrees in them, where a square one looks the most different. */
     private static final int LAG = 9;
 
-    private record Joint(String name, Block machine, Direction shaft, BlockPos at) {
-        Direction facing() {
-            return machine == PressureMachines.VOID_DOME ? shaft.getOpposite() : shaft;
-        }
+    private record Joint(String name, Direction shaft, BlockPos at) {
     }
 
     @Override
     public void runTest(ClientGameTestContext context) {
         if (TestFilter.skip(getClass()))
             return;
-        checkRings();
         List<Joint> joints = joints();
         try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
             TestServerContext server = singleplayer.getServer();
@@ -63,25 +56,8 @@ public class ShaftsClientGameTest implements FabricClientGameTest {
             for (Joint joint : joints)
                 if (joint.shaft == Direction.UP)
                     shot(context, server, joint, true);
-            checkAfterLag(context, server, joints.stream().filter(joint -> joint.machine == PressureBlocks.ATMOSPHERIC_ENGINE).toList());
-            film(context, server);
+            checkAfterLag(context, server, joints);
         }
-    }
-
-    /** A dome's rings turn with its shaft, whichever way it faces, and never jump. */
-    private static void checkRings() {
-        // Arrange
-        float speed = 32, step = speed * 0.15f * Mth.DEG_TO_RAD;
-        for (Direction facing : Direction.values())
-            for (int tick = 0; tick < 400; tick++) {
-                // Act
-                float turned = VoidDomeRenderer.ringAngle(tick + 1, speed, facing) - VoidDomeRenderer.ringAngle(tick, speed, facing);
-                float alongAxis = turned * facing.getAxisDirection().getStep();
-                // Assert
-                if (Math.abs(Math.IEEEremainder(alongAxis - step, Mth.TWO_PI)) > 0.001)
-                    throw new AssertionError("The rings of a dome facing " + facing + " turned by " + alongAxis + " at tick " + tick
-                        + ", their shaft turns them by " + step);
-            }
     }
 
     private static List<Joint> joints() {
@@ -90,14 +66,13 @@ public class ShaftsClientGameTest implements FabricClientGameTest {
             for (int odd = 0; odd < 2; odd++) {
                 BlockPos at = FIRST.offset(shaft.ordinal() * 8, 0, odd * 9);
                 String name = shaft.getSerializedName() + (odd == 0 ? "_even" : "_odd");
-                joints.add(new Joint("dome_" + name, PressureMachines.VOID_DOME, shaft, at));
-                joints.add(new Joint("engine_" + name, PressureBlocks.ATMOSPHERIC_ENGINE, shaft, at.south(20)));
+                joints.add(new Joint("engine_" + name, shaft, at));
             }
         return joints;
     }
 
     private static void build(ServerLevel level, Joint joint) {
-        level.setBlockAndUpdate(joint.at, joint.machine.defaultBlockState().setValue(BlockStateProperties.FACING, joint.facing()));
+        level.setBlockAndUpdate(joint.at, PressureBlocks.ATMOSPHERIC_ENGINE.defaultBlockState().setValue(BlockStateProperties.FACING, joint.shaft));
         for (int i = 1; i <= 2; i++)
             level.setBlockAndUpdate(joint.at.relative(joint.shaft, i),
                 block("create:shaft").defaultBlockState().setValue(BlockStateProperties.AXIS, joint.shaft.getAxis()));
@@ -176,18 +151,6 @@ public class ShaftsClientGameTest implements FabricClientGameTest {
 
     private static boolean lime(int colour) {
         return ARGB.green(colour) > ARGB.red(colour) * 1.3 && ARGB.green(colour) > ARGB.blue(colour) * 2;
-    }
-
-    /** The rings of a running dome, a tick a picture, for a little longer than the shaft takes for a turn. */
-    private static void film(ClientGameTestContext context, TestServerContext server) {
-        if (System.getProperty("create_elsewhere.films") == null)
-            return;
-        server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), 0.5, FIRST.getY() - 0.7, 2.4, Set.of(), 180, 8, true));
-        context.waitTicks(20);
-        for (int i = 0; i < 100; i++) {
-            context.takeScreenshot(TestScreenshotOptions.of("rings_%03d".formatted(i)).withSize(480, 360).disableCounterPrefix());
-            context.waitTick();
-        }
     }
 
     private static Block block(String id) {

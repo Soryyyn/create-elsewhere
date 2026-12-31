@@ -1,15 +1,10 @@
 package io.github.soryyyn.elsewhere;
 
-import io.github.soryyyn.elsewhere.depths.Depths;
-import io.github.soryyyn.elsewhere.depths.VoidResistance;
-import io.github.soryyyn.elsewhere.depths.pressure.AbyssalGlue;
-import io.github.soryyyn.elsewhere.depths.pressure.station.Passages;
-import io.github.soryyyn.elsewhere.depths.pressure.voidport.NameVoidportPayload;
-import io.github.soryyyn.elsewhere.depths.weather.Weathers;
-import io.github.soryyyn.elsewhere.depths.DepthsParticles;
+import io.github.soryyyn.elsewhere.pressure.station.Passages;
+import io.github.soryyyn.elsewhere.pressure.voidport.NameVoidportPayload;
+import io.github.soryyyn.elsewhere.weather.Weathers;
+import io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes;
 import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
-import io.github.soryyyn.elsewhere.registry.DepthsBlocks;
-import io.github.soryyyn.elsewhere.registry.DepthsItems;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlockEntityTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlocks;
 import io.github.soryyyn.elsewhere.registry.ElsewhereCreativeTab;
@@ -42,10 +37,7 @@ public class CreateElsewhere implements ModInitializer {
     public void onInitialize() {
         ElsewhereDataComponents.register();
         ElsewhereFluids.register();
-        DepthsParticles.register();
         ElsewhereBlocks.register();
-        DepthsBlocks.register();
-        DepthsItems.register();
         MachineParts.register();
         PressureBlocks.register();
         PressureMachines.register();
@@ -59,9 +51,6 @@ public class CreateElsewhere implements ModInitializer {
         ElsewhereSounds.register();
         ElsewhereTriggers.register();
         ElsewhereRecipes.register();
-        Depths.register();
-        VoidResistance.register();
-        AbyssalGlue.register();
         NameVoidportPayload.register();
         Passages.register();
         Weathers.register();

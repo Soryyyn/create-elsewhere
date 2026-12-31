@@ -2,7 +2,7 @@ package io.github.soryyyn.elsewhere.client.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import io.github.soryyyn.elsewhere.depths.pressure.canister.VacuumCanisterItem;
+import io.github.soryyyn.elsewhere.pressure.canister.VacuumCanisterItem;
 import net.minecraft.client.renderer.entity.ItemFrameRenderer;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;

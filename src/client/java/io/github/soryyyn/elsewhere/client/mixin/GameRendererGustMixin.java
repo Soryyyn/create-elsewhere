@@ -1,7 +1,7 @@
 package io.github.soryyyn.elsewhere.client.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import io.github.soryyyn.elsewhere.client.depths.weather.WeatherView;
+import io.github.soryyyn.elsewhere.client.weather.WeatherView;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import org.spongepowered.asm.mixin.Mixin;

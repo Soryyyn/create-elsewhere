@@ -9,7 +9,6 @@ import com.zurrtum.create.content.kinetics.crafter.MechanicalCraftingRecipe;
 import com.zurrtum.create.content.kinetics.deployer.DeployerBlockEntity;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.zurrtum.create.content.logistics.depot.DepotBlockEntity;
-import io.github.soryyyn.elsewhere.registry.DepthsBlocks;
 import io.github.soryyyn.elsewhere.registry.MachineParts;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import java.util.ArrayList;
@@ -44,19 +43,19 @@ import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
- * An Iron Sheet used on deepslate, End Stone or Driftstone turns the block into a Hull Casing and is used up, by hand and by
+ * An Iron Sheet used on deepslate or End Stone turns the block into a Hull Casing and is used up, by hand and by
  * a Deployer over a Depot; other stone stays as it is. The crafting recipe is gone, and one Hull Casing is part of each
  * pressure machine that is built round it. What makes, moves and keeps the first vacuum takes nothing from the End.
  */
 public class HullCasingClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final BlockPos BASE = new BlockPos(40, 160, 40);
-    private static final List<Block> STONES = List.of(Blocks.DEEPSLATE, Blocks.COBBLED_DEEPSLATE, Blocks.END_STONE, DepthsBlocks.DRIFTSTONE);
-    private static final List<String> MADE_OF_IT = List.of("condenser", "crystallization_chamber", "void_lung", "vacuum_pump", "vacuum_tank",
-        "atmospheric_engine", "destabilizer", "void_tap", "void_dome");
+    private static final List<Block> STONES = List.of(Blocks.DEEPSLATE, Blocks.COBBLED_DEEPSLATE, Blocks.END_STONE);
+    private static final List<String> MADE_OF_IT = List.of("condenser", "vacuum_pump", "vacuum_tank", "atmospheric_engine", "destabilizer",
+        "void_tap");
     private static final List<String> BEFORE_THE_END = List.of("condenser", "vacuum_line", "vacuum_pump", "vacuum_tank", "vacuum_regulator", "vacuum_gauge",
         "vacuum_canister", "canister_pump", "canister_rack", "intake", "void_tap");
-    private static final Set<Item> MADE_AT_HOME = Set.of(DepthsBlocks.HULL_CASING.asItem(), PressureBlocks.VACUUM_LINE.asItem(),
+    private static final Set<Item> MADE_AT_HOME = Set.of(PressureBlocks.HULL_CASING.asItem(), PressureBlocks.VACUUM_LINE.asItem(),
         MachineParts.AIRTIGHT_SEAL, MachineParts.ONE_WAY_VALVE, MachineParts.LEATHER_PRESSURE_INDICATOR);
 
     private final List<String> failures = new ArrayList<>();
@@ -100,7 +99,7 @@ public class HullCasingClientGameTest implements FabricClientGameTest {
 
             // Assert
             Block now = server.computeOnServer(s -> s.overworld().getBlockState(at).getBlock());
-            check(now == (works ? DepthsBlocks.HULL_CASING : stone), "an Iron Sheet used on " + stone + " leaves " + now);
+            check(now == (works ? PressureBlocks.HULL_CASING : stone), "an Iron Sheet used on " + stone + " leaves " + now);
             check(left == (works ? 1 : 2), "of 2 Iron Sheets " + left + " are left");
         }
     }
@@ -129,7 +128,7 @@ public class HullCasingClientGameTest implements FabricClientGameTest {
             // Assert
             ItemStack made = server.computeOnServer(s -> depot(s, depot).depotBehaviour.getHeldItemStack().copy());
             int left = server.computeOnServer(s -> deployer(s, deployer).getPlayer().cast().getMainHandItem().getCount());
-            check(made.is(DepthsBlocks.HULL_CASING.asItem()) && made.getCount() == 1, "a Deployer over a Depot makes one of " + stone + ": " + made);
+            check(made.is(PressureBlocks.HULL_CASING.asItem()) && made.getCount() == 1, "a Deployer over a Depot makes one of " + stone + ": " + made);
             check(left == 1, "and uses up one Iron Sheet of 2: " + left + " left");
             server.runOnServer(s -> List.of(deployer.west(), deployer, depot).forEach(pos -> s.overworld().removeBlock(pos, false)));
         }
@@ -139,7 +138,7 @@ public class HullCasingClientGameTest implements FabricClientGameTest {
         for (String name : MADE_OF_IT) {
             // Act
             long casings = server.computeOnServer(s -> s.getRecipeManager().byKey(key(name)).map(recipe -> slots(recipe.value()).stream()
-                .filter(slot -> slot.test(new ItemStack(DepthsBlocks.HULL_CASING))).count()).orElse(-1L));
+                .filter(slot -> slot.test(new ItemStack(PressureBlocks.HULL_CASING))).count()).orElse(-1L));
 
             // Assert
             check(casings == 1, "one Hull Casing is part of " + name + ": " + casings);

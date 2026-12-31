@@ -1,6 +1,6 @@
 package io.github.soryyyn.elsewhere.mixin;
 
-import io.github.soryyyn.elsewhere.depths.weather.FrozenMobs;
+import io.github.soryyyn.elsewhere.weather.FrozenMobs;
 import net.minecraft.world.entity.Mob;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

@@ -11,10 +11,10 @@ import com.zurrtum.create.client.ponder.api.element.WorldSectionElement;
 import com.zurrtum.create.client.ponder.api.scene.SceneBuilder;
 import com.zurrtum.create.client.ponder.api.scene.SceneBuildingUtil;
 import com.zurrtum.create.client.ponder.api.scene.Selection;
-import io.github.soryyyn.elsewhere.depths.DepthsParticles;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumRegulatorBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.intake.IntakeBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.intake.IntakeBlockEntity;
+import io.github.soryyyn.elsewhere.pressure.VacuumRegulatorBlockEntity;
+import io.github.soryyyn.elsewhere.pressure.intake.IntakeBlock;
+import io.github.soryyyn.elsewhere.pressure.intake.IntakeBlockEntity;
+import io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import java.util.ArrayList;
 import java.util.List;
@@ -243,7 +243,7 @@ final class IntakeScenes {
             RandomSource random = level.getRandom();
             double far = 1 + 3 * random.nextDouble();
             int shade = 158 + random.nextInt(77);
-            level.addParticle(ColorParticleOption.create(DepthsParticles.DRAWN_IN, ARGB.color(shade, shade, shade)), x, y, z,
+            level.addParticle(ColorParticleOption.create(ElsewhereParticleTypes.DRAWN_IN, ARGB.color(shade, shade, shade)), x, y, z,
                 -far, (random.nextDouble() - 0.5) * 0.8, (random.nextDouble() - 0.5) * 0.8);
         };
     }

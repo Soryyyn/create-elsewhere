@@ -3,21 +3,18 @@ package io.github.soryyyn.elsewhere.gametest;
 import com.mojang.logging.LogUtils;
 import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsScreen;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
-import io.github.soryyyn.elsewhere.client.depths.pressure.RegulatorGoggles;
-import io.github.soryyyn.elsewhere.depths.pressure.AtmosphericEngineBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.Frost;
-import io.github.soryyyn.elsewhere.depths.pressure.Held;
-import io.github.soryyyn.elsewhere.depths.pressure.LineRun;
-import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumLineBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumRegulatorBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumRegulatorBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.machine.Seed;
-import io.github.soryyyn.elsewhere.registry.DepthsItems;
+import io.github.soryyyn.elsewhere.client.pressure.RegulatorGoggles;
+import io.github.soryyyn.elsewhere.pressure.AtmosphericEngineBlockEntity;
+import io.github.soryyyn.elsewhere.pressure.Frost;
+import io.github.soryyyn.elsewhere.pressure.Held;
+import io.github.soryyyn.elsewhere.pressure.LineRun;
+import io.github.soryyyn.elsewhere.pressure.PressureHolder;
+import io.github.soryyyn.elsewhere.pressure.VacuumLineBlock;
+import io.github.soryyyn.elsewhere.pressure.VacuumPumpBlock;
+import io.github.soryyyn.elsewhere.pressure.VacuumRegulatorBlock;
+import io.github.soryyyn.elsewhere.pressure.VacuumRegulatorBlockEntity;
+import io.github.soryyyn.elsewhere.pressure.canister.CanisterPumpBlockEntity;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
-import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -56,11 +53,10 @@ import org.slf4j.Logger;
  */
 public class VacuumRegulatorClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
-    /** Above the void, where a lung does not fill by itself. */
     private static final BlockPos BARE = new BlockPos(3600, 10, 0), TANK = BARE.south(5), WEAK = BARE.south(10), FALLS = BARE.south(15),
         PUMPED = BARE.south(22), RUNS = BARE.south(27), STANDS = BARE.south(32), HAND = BARE.north(8);
     private static final BlockPos PLACED = BARE.above(8), LATER = PLACED.south(8), FED = PLACED.south(16), WRENCHED = PLACED.south(20), ALIKE = PLACED.south(24),
-        DRY = PLACED.south(28), GROWS = PLACED.south(32);
+        DRY = PLACED.south(28), GRIPS = PLACED.south(32);
     private static final int REGULATOR = 2;
 
     private final List<String> failures = new ArrayList<>();
@@ -221,7 +217,7 @@ public class VacuumRegulatorClientGameTest implements FabricClientGameTest {
 
         // Assert
         check(six.equals(List.of(6)), "a pump that pumps straight into a regulator feeds it: " + six);
-        check(near(80 - left, 2, 0.05F), "until its back is full, a fifth of a lung: " + (80 - left));
+        check(near(80 - left, 2, 0.05F), "until its back is full, 2: " + (80 - left));
         check(held(server, PUMPED) == left, "then the pump stands idle");
         List<Integer> before = strengths(server, PUMPED.east(2)), shown = context.computeOnClient(client -> LineRun.of(client.level, PUMPED.east(2)).strengths(client.level));
         check(before.equals(List.of(10)) && shown.equals(before), "goggles on the line between them show what the pump brings: " + before + ", " + shown);
@@ -372,10 +368,10 @@ public class VacuumRegulatorClientGameTest implements FabricClientGameTest {
             run(end(s), DRY, 80, 10);
             pipes(end(s), DRY.east(3));
             tank(end(s), DRY.east(4), 40);
-            end(s).setBlockAndUpdate(GROWS.east(), PressureMachines.CRYSTALLIZATION_CHAMBER.defaultBlockState());
-            ((CrystallizationChamberBlockEntity) end(s).getBlockEntity(GROWS.east())).add(new ItemStack(DepthsItems.UMBRITE_DUST));
-            PressureHolder.at(end(s), GROWS.east()).fill(Seed.UMBRITE.strength, 10, false);
-            regulator(end(s), GROWS.east(REGULATOR), Direction.WEST, 10);
+            VacuumCanisterClientGameTest.place(end(s), GRIPS.east());
+            end(s).setBlockAndUpdate(GRIPS.east(), end(s).getBlockState(GRIPS.east()).setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
+            ((CanisterPumpBlockEntity) end(s).getBlockEntity(GRIPS.east())).seat().setItem(0, Vacuums.item(PressureBlocks.VACUUM_CANISTER, 6, 10));
+            regulator(end(s), GRIPS.east(REGULATOR), Direction.WEST, 10);
         });
         context.waitTicks(30);
 
@@ -390,7 +386,7 @@ public class VacuumRegulatorClientGameTest implements FabricClientGameTest {
         // Assert
         check(front(server, ALIKE.east(REGULATOR)) == Direction.WEST, "where both sides pull alike, the bigger one is taken for the source");
         check(front(server, DRY.east(REGULATOR)) == Direction.EAST, "one that let vacuum through stays as it is when its tank runs dry");
-        check(front(server, GROWS.east(REGULATOR)) == Direction.WEST, "a chamber at its front gives no vacuum, so it is no source");
+        check(front(server, GRIPS.east(REGULATOR)) == Direction.WEST, "a Canister Pump at its front gives no vacuum, so it is no source");
         String dry = goggles(context, DRY.east(REGULATOR));
         check(dry.contains("No vacuum"), "goggles say when nothing comes in: " + dry);
     }
@@ -529,10 +525,10 @@ public class VacuumRegulatorClientGameTest implements FabricClientGameTest {
         return server.computeOnServer(s -> ((AtmosphericEngineBlockEntity) end(s).getBlockEntity(engine)).strength());
     }
 
-    /** Of vacuum from the bottom of the void. */
+    /** Of strength 10. */
     private static void tank(ServerLevel end, BlockPos at, float amount) {
         end.setBlockAndUpdate(at, PressureBlocks.VACUUM_TANK.defaultBlockState());
-        Vacuums.put(end, at, Held.BOTTOM, amount);
+        Vacuums.put(end, at, Held.STRONGEST, amount);
     }
 
     /** Joined to what is there already, as a player's are. */
