@@ -57,13 +57,11 @@ final class StationScenes {
         scene.idle(10);
         track(scene, util, 0, 10, 9);
         scene.world().showSection(util.select().position(sends), Direction.DOWN);
-        scene.idle(15);
+        Ride ride = rollIn(scene, util, bogey, sends);
         scene.overlay().showText(80)
             .text("An *Unstable Station* does everything a *Train Station* does")
             .pointAt(sendsSide).placeNearTarget().attachKeyFrame();
-        scene.idle(30);
-        Ride ride = rollIn(scene, util, bogey, sends);
-        scene.idle(25);
+        scene.idle(60);
         ride.rollsOut(scene, sends);
         scene.idle(25);
 
@@ -76,6 +74,13 @@ final class StationScenes {
             .text("It also sends trains to _another_ Unstable Station, even in _another dimension_")
             .pointAt(getsSide).placeNearTarget().attachKeyFrame();
         scene.idle(105);
+        scene.overlay().showControls(util.vector().blockSurface(gets, Direction.NORTH), Pointing.RIGHT, 50).rightClick();
+        scene.idle(7);
+        scene.overlay().showOutline(PonderPalette.GREEN, gets, util.select().position(gets), 100);
+        scene.overlay().showText(100)
+            .text("Both have the _same name_ at first. Right-click this one to give it _a name of its own_")
+            .colored(PonderPalette.GREEN).pointAt(util.vector().of(16.5, 0, 0)).placeNearTarget().attachKeyFrame();
+        scene.idle(105);
 
         feed(scene, util, sends);
         scene.idle(15);
@@ -85,10 +90,10 @@ final class StationScenes {
         PressureScenes.frost(scene, util, 10, 70, sends.east(), sends.east(2));
         scene.idle(90);
         load(scene, util, sends, matter);
-        scene.overlay().showText(80)
+        scene.overlay().showText(70)
             .text("...and one *Stabilized Matter* for each _wagon_")
             .colored(PonderPalette.INPUT).pointAt(sendsSide).placeNearTarget().attachKeyFrame();
-        scene.idle(60);
+        scene.idle(80);
         ride = rollIn(scene, util, bogey, sends);
         scene.idle(10);
 
