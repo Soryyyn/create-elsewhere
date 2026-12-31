@@ -78,7 +78,7 @@ final class StationScenes {
         scene.idle(7);
         scene.overlay().showOutline(PonderPalette.GREEN, gets, util.select().position(gets), 100);
         scene.overlay().showText(100)
-            .text("Both have the _same name_ at first. Right-click this one to give it _a name of its own_")
+            .text("New stations have the _same name_, so no train is _sent_. Right-click this one to give it _a name of its own_")
             .colored(PonderPalette.GREEN).pointAt(util.vector().of(16.5, 0, 0)).placeNearTarget().attachKeyFrame();
         scene.idle(105);
 
@@ -139,7 +139,7 @@ final class StationScenes {
         scene.effects().indicateRedstone(sends);
         scene.overlay().showText(100)
             .text("The *redstone signal* _rises_ until the train goes")
-            .colored(PonderPalette.RED).pointAt(util.vector().topOf(0, 0, 7)).placeNearTarget().attachKeyFrame();
+            .colored(PonderPalette.RED).pointAt(util.vector().of(3, 0, 6)).placeNearTarget().attachKeyFrame();
         countDown(scene, util);
         leaves(scene, sends);
         signal(scene, util, 0);
