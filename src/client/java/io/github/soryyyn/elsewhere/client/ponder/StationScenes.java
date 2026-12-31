@@ -85,7 +85,7 @@ final class StationScenes {
         feed(scene, util, sends);
         scene.idle(15);
         scene.overlay().showText(80)
-            .text("That takes vacuum of strength _10_...")
+            .text("Sending a train takes vacuum of strength _10_...")
             .colored(PonderPalette.INPUT).pointAt(util.vector().blockSurface(sends.east(), Direction.NORTH)).placeNearTarget().attachKeyFrame();
         PressureScenes.frost(scene, util, 10, 70, sends.east(), sends.east(2));
         scene.idle(90);
