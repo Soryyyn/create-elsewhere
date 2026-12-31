@@ -3,6 +3,7 @@ package io.github.soryyyn.elsewhere.gametest;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.zurrtum.create.AllDataComponents;
+import com.zurrtum.create.AllMapDecorationTypes;
 import com.zurrtum.create.AllSchedules;
 import com.zurrtum.create.Create;
 import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
@@ -53,6 +54,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
@@ -74,10 +76,13 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.MapItem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.saveddata.maps.MapDecoration;
+import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -93,6 +98,8 @@ public class UnstableStationClientGameTest implements FabricClientGameTest {
     /** The Unstable Stations. A train that goes on from one drives west, to a lower x. */
     private static final BlockPos LEAVES = FAR.west(25), ARRIVES = END.east(20), RETURNS = END.west(25), BACK = HOME.east(20);
     private static final int LENGTH = 40;
+    /** A map in the hand is drawn, and its marks are checked, a sixteenth a tick. */
+    private static final int MAP_DRAWN = 40;
 
     private static List<WagonPlace> foretold = List.of();
     private final List<String> failures = new ArrayList<>();
@@ -101,6 +108,7 @@ public class UnstableStationClientGameTest implements FabricClientGameTest {
     public void runTest(ClientGameTestContext context) {
         if (TestFilter.skip(getClass()))
             return;
+        TestWorldSave save;
         try (TestSingleplayerContext singleplayer = context.worldBuilder().setUseConsistentSettings(true).create()) {
             TestServerContext server = singleplayer.getServer();
             for (String command : List.of("gamerule advance_time false", "gamerule advance_weather false", "gamerule spawn_mobs false",
@@ -111,6 +119,11 @@ public class UnstableStationClientGameTest implements FabricClientGameTest {
             onlookers(context, server);
             interrupted(context, server);
             screens(context, server);
+            onMap(context, server);
+            save = singleplayer.getWorldSave();
+        }
+        try (TestSingleplayerContext reopened = save.open()) {
+            stillOnMap(context, reopened.getServer());
         }
         if (!failures.isEmpty())
             throw new AssertionError(String.join("\n", failures));
@@ -507,6 +520,52 @@ public class UnstableStationClientGameTest implements FabricClientGameTest {
         });
         check(context.computeOnClient(mc -> mc.gui.screen() instanceof AssemblyScreen), "a train can be put together there too: " + seen);
         context.runOnClient(mc -> mc.gui.setScreen(null));
+    }
+
+    private void onMap(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        server.runOnServer(s -> player(s).setItemInHand(InteractionHand.MAIN_HAND,
+            MapItem.create(s.overworld(), BACK.getX(), BACK.getZ(), (byte) 0, true, false)));
+        context.waitTicks(MAP_DRAWN);
+
+        // Act & Assert
+        use(context, BACK.north(3));
+        context.waitTicks(MAP_DRAWN);
+        check(marked(context).equals(List.of("Home")), "a map used on the station shows it with its name: " + marked(context));
+        Hud.shot(context, "unstable_station_map");
+        use(context, BACK.north(3));
+        context.waitTicks(MAP_DRAWN);
+        check(marked(context).isEmpty(), "used on it again, the map shows it no more: " + marked(context));
+        use(context, BACK.north(3));
+        context.waitTicks(MAP_DRAWN);
+        name(context, server, Level.OVERWORLD, BACK, "Home by the sea");
+        context.waitTicks(MAP_DRAWN);
+        check(marked(context).equals(List.of("Home by the sea")), "a new name of the station gets onto the map: " + marked(context));
+    }
+
+    private void stillOnMap(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        context.waitTicks(MAP_DRAWN);
+
+        // Act & Assert
+        check(marked(context).equals(List.of("Home by the sea")), "the map still shows the station in a world that was opened again: " + marked(context));
+        server.runOnServer(s -> s.overworld().destroyBlock(BACK.north(3), false));
+        context.waitTicks(MAP_DRAWN);
+        check(marked(context).isEmpty(), "a station that is broken goes off the map: " + marked(context));
+    }
+
+    /** The names of the stations on the map in the player's hand, as the player sees it. */
+    private static List<String> marked(ClientGameTestContext context) {
+        return context.computeOnClient(mc -> {
+            List<String> names = new ArrayList<>();
+            MapItemSavedData map = MapItem.getSavedData(mc.player.getMainHandItem(), mc.level);
+            if (map == null)
+                return List.of("no map");
+            for (MapDecoration mark : map.getDecorations())
+                if (mark.type().equals(AllMapDecorationTypes.STATION_MAP_DECORATION))
+                    names.add(mark.name().map(Component::getString).orElse("no name"));
+            return names;
+        });
     }
 
     /** Uses what is in the hand, on that block if there is one. */
