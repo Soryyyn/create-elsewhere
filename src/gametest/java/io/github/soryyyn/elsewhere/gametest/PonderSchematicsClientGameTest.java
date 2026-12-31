@@ -6,6 +6,8 @@ import com.zurrtum.create.content.fluids.tank.FluidTankBlockEntity;
 import com.zurrtum.create.content.kinetics.belt.item.BeltConnectorItem;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
+import com.zurrtum.create.content.trains.track.TrackBlock;
+import com.zurrtum.create.content.trains.track.TrackShape;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
 import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
 import io.github.soryyyn.elsewhere.unstablematter.UnstableMatterTank;
@@ -37,6 +39,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import org.slf4j.Logger;
 
@@ -72,7 +75,8 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
             new Schematic("vacuum_regulator", new Vec3i(7, 2, 7), PonderSchematicsClientGameTest::vacuumRegulator),
             new Schematic("intake", new Vec3i(9, 3, 10), PonderSchematicsClientGameTest::intake),
             new Schematic("voidport", new Vec3i(9, 4, 8), PonderSchematicsClientGameTest::voidport),
-            new Schematic("vacuum_canister", new Vec3i(9, 5, 8), PonderSchematicsClientGameTest::vacuumCanister));
+            new Schematic("vacuum_canister", new Vec3i(9, 5, 8), PonderSchematicsClientGameTest::vacuumCanister),
+            new Schematic("unstable_station", new Vec3i(19, 4, 11), PonderSchematicsClientGameTest::unstableStation));
 
         try (TestSingleplayerContext singleplayer = context.worldBuilder().setUseConsistentSettings(true).create()) {
             TestServerContext server = singleplayer.getServer();
@@ -265,10 +269,66 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
         level.setBlockAndUpdate(arm.offset(1, 0, 5), AllBlocks.LARGE_COGWHEEL.defaultBlockState());
     }
 
+    /**
+     * Two plates that stand next to each other on the screen, the left one of End stone, each with a track and an Unstable Station. On the right one a wagon
+     * stands, lamps are let into the plate with redstone on them, and a tank and a pump feed the station.
+     */
+    private static void unstableStation(ServerLevel level, BlockPos origin) {
+        BlockPos home = origin.south(6), other = origin.east(12);
+        floor(level, home, 0, 10, 4, block("minecraft:white_concrete"), Blocks.SNOW_BLOCK);
+        floor(level, other, 0, 6, 4, Blocks.END_STONE, Blocks.END_STONE_BRICKS);
+        for (int x = 0; x <= 10; x++)
+            level.setBlockAndUpdate(home.offset(x, 1, 3), block("create:track").defaultBlockState().setValue(TrackBlock.SHAPE, TrackShape.XO));
+        for (int x = 0; x <= 6; x++)
+            level.setBlockAndUpdate(other.offset(x, 1, 3), block("create:track").defaultBlockState().setValue(TrackBlock.SHAPE, TrackShape.XO));
+        BlockPos sends = home.offset(7, 1, 1);
+        for (BlockPos station : List.of(sends, other.offset(4, 1, 1)))
+            level.getServer().getCommands().performPrefixedCommand(level.getServer().createCommandSourceStack(),
+                "setblock %d %d %d create_elsewhere:unstable_station{TargetTrack:[I;0,0,2],TargetDirection:0b}".formatted(station.getX(), station.getY(), station.getZ()));
+
+        for (int x = 0; x <= 6; x++) {
+            level.setBlockAndUpdate(home.offset(x, 0, 1), Blocks.REDSTONE_LAMP.defaultBlockState());
+            level.setBlockAndUpdate(home.offset(x, 1, 1), Blocks.REDSTONE_WIRE.defaultBlockState());
+        }
+
+        BlockPos pump = sends.east(2);
+        level.setBlockAndUpdate(pump.east(), PressureBlocks.VACUUM_TANK.defaultBlockState());
+        level.setBlockAndUpdate(pump, PressureBlocks.VACUUM_PUMP.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.WEST));
+        pipes(level, pump.west());
+        level.setBlockAndUpdate(pump.above(), alongX(AllBlocks.COGWHEEL));
+        level.setBlockAndUpdate(pump.offset(1, 1, 0), alongX(AllBlocks.SHAFT));
+        level.setBlockAndUpdate(pump.offset(2, 1, 0), alongX(AllBlocks.COGWHEEL));
+        level.setBlockAndUpdate(pump.offset(2, 0, 0), alongX(AllBlocks.COGWHEEL));
+        level.setBlockAndUpdate(pump.offset(2, -1, 1), alongX(AllBlocks.LARGE_COGWHEEL));
+
+        BlockPos bogey = home.offset(6, 2, 3);
+        level.setBlockAndUpdate(bogey, block("create:small_bogey").defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_AXIS, Direction.Axis.X));
+        for (int x : new int[] {-1, 1})
+            level.setBlockAndUpdate(bogey.east(x), AllBlocks.RAILWAY_CASING.defaultBlockState());
+        for (int x = -1; x <= 1; x++)
+            for (Direction side : List.of(Direction.NORTH, Direction.SOUTH))
+                level.setBlockAndUpdate(bogey.east(x).relative(side), board(side));
+        for (Direction end : List.of(Direction.WEST, Direction.EAST))
+            level.setBlockAndUpdate(bogey.relative(end, 2), board(end));
+        level.setBlockAndUpdate(bogey.offset(-1, 1, 0), Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
+        level.setBlockAndUpdate(bogey.above(), block("create:cyan_seat").defaultBlockState());
+        level.setBlockAndUpdate(bogey.offset(1, 1, 0), block("create:controls").defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
+    }
+
+    /** A wall of a wagon on that side, as in Create's own scenes. */
+    private static BlockState board(Direction side) {
+        return block("create:train_trapdoor").defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, side)
+            .setValue(BlockStateProperties.HALF, Half.TOP).setValue(BlockStateProperties.OPEN, true);
+    }
+
     /** A plate seven blocks deep, a checkerboard of those two. */
     private static void floor(ServerLevel level, BlockPos origin, int from, int to, Block even, Block odd) {
+        floor(level, origin, from, to, 6, even, odd);
+    }
+
+    private static void floor(ServerLevel level, BlockPos origin, int from, int to, int back, Block even, Block odd) {
         for (int x = from; x <= to; x++)
-            for (int z = 0; z <= 6; z++)
+            for (int z = 0; z <= back; z++)
                 level.setBlock(origin.offset(x, 0, z), ((x + z) % 2 == 0 ? even : odd).defaultBlockState(), Block.UPDATE_CLIENTS);
     }
 

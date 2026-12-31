@@ -47,5 +47,5 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | Create Fly       | The Create build for Minecraft 26.3 on Fabric this mod depends on.                                                                                                                     |
 | game test        | A scripted client run of the game that checks a feature and takes screenshots (`runClientGameTest`).                                                                                   |
 | placeholder      | Prototype art from a tool or a recolour, until the user repaints it in Aseprite.                                                                                                       |
-| Ponder           | Create's in-game animated tutorials, for the Cloning Chamber, the Sampling Syringe and the pressure blocks.                                                                   |
+| Ponder           | Create's in-game animated tutorials, for the Cloning Chamber, the Sampling Syringe, the Unstable Station and most other vacuum blocks.                                               |
 | preview          | An offline render of a block, item, entity or particle, without starting the game (`minecraft-block-entity-preview`).                                                                  |

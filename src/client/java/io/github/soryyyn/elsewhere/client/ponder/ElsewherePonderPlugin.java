@@ -46,6 +46,8 @@ public class ElsewherePonderPlugin implements PonderPlugin {
             .addStoryBoard("intake", IntakeScenes::drawing);
         items.forComponents(PressureMachines.VOIDPORT)
             .addStoryBoard("voidport", VoidportScenes::sending);
+        items.forComponents(PressureMachines.UNSTABLE_STATION)
+            .addStoryBoard("unstable_station", StationScenes::sending);
         items.forComponents(PressureBlocks.VACUUM_CANISTER, PressureBlocks.CANISTER_PUMP, PressureBlocks.CANISTER_RACK)
             .addStoryBoard("vacuum_canister", CanisterScenes::carrying);
         items.forComponents(PressureMachines.CONDENSER)
@@ -61,6 +63,7 @@ public class ElsewherePonderPlugin implements PonderPlugin {
             .add(PressureBlocks.VACUUM_TANK).add(PressureMachines.DESTABILIZER)
             .add(PressureBlocks.VACUUM_CANISTER).add(PressureBlocks.CANISTER_PUMP).add(PressureBlocks.CANISTER_RACK);
         items.addToTag(AllCreatePonderTags.HIGH_LOGISTICS).add(PressureMachines.VOIDPORT);
+        items.addToTag(AllCreatePonderTags.TRAIN_RELATED).add(PressureMachines.UNSTABLE_STATION);
         items.addToTag(AllCreatePonderTags.ARM_TARGETS).add(PressureBlocks.CANISTER_PUMP).add(PressureBlocks.CANISTER_RACK);
         items.addToTag(AllCreatePonderTags.KINETIC_SOURCES).add(PressureBlocks.ATMOSPHERIC_ENGINE);
         ElsewhereDisplaySources.PULLING.forEach(items.addToTag(AllCreatePonderTags.DISPLAY_SOURCES)::add);

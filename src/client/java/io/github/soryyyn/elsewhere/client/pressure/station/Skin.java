@@ -7,9 +7,11 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
@@ -28,16 +30,20 @@ final class Skin {
     }
 
     static Skin of(Contraption contraption) {
+        return of(contraption.getBlocks().keySet(), pos -> contraption.getBlocks().get(pos).state(), contraption.getContraptionWorld());
+    }
+
+    static Skin of(Iterable<BlockPos> wagon, Function<BlockPos, BlockState> states, BlockGetter level) {
         Map<Direction, Map<BlockPos, BlockPos>> outermost = new EnumMap<>(Direction.class);
-        for (BlockPos pos : contraption.getBlocks().keySet())
+        for (BlockPos pos : wagon)
             for (Direction side : Direction.values())
                 if (side != Direction.DOWN)
                     outermost.computeIfAbsent(side, any -> new HashMap<>()).merge(pos.relative(side, -pos.get(side.getAxis()) * side.getAxisDirection().getStep()), pos,
                         (one, other) -> along(one, side) > along(other, side) ? one : other);
         Skin skin = new Skin();
         outermost.forEach((side, blocks) -> blocks.values().forEach(pos -> {
-            BlockState state = contraption.getBlocks().get(pos).state();
-            VoxelShape shape = state.getShape(contraption.getContraptionWorld(), pos);
+            BlockState state = states.apply(pos);
+            VoxelShape shape = state.getShape(level, pos);
             if (state.getBlock() instanceof AbstractBogeyBlock<?> bogey)
                 skin.add(wheels(bogey, state, pos), side);
             else if (!shape.isEmpty())

@@ -40,13 +40,13 @@ import org.jspecify.annotations.Nullable;
  */
 public final class PassageView {
     /** The ticks in which matter comes off the station's lid. */
-    private static final int LIFTS_FROM = 6, LIFTS_TO = 18;
+    static final int LIFTS_FROM = 6, LIFTS_TO = 18;
     /** The ticks in which the specks come, and how much later they do for each wagon further from the station. */
     private static final int COME_FROM = 10, COME_TO = 44, LATER = 4, LATEST = 10;
     /** The ticks in which they land on the train. */
     private static final int LAND_FROM = 46, LAND_TO = 85;
     /** The tick at which the train goes, a little before the server takes it away: its sound and its specks come right then on every client. */
-    private static final int GOES = Step.LEAVES.ticks - 2;
+    static final int GOES = Step.LEAVES.ticks - 2;
     /** The ticks the swelling sound takes at its pitch: it ends as the train goes. */
     private static final int SWELL = 40;
     /** The ticks between two specks that are heard as they land. */
@@ -54,7 +54,7 @@ public final class PassageView {
     /** The tick from which on specks come off the track at the other station. */
     private static final int STIRS = 12;
     /** Ticks from the first sight of the empty track until the train comes. */
-    private static final int CLOSES_IN = 24;
+    static final int CLOSES_IN = 24;
     /** Ticks after its arrival began from which on the train is simply there for whoever sees it first then. */
     private static final int LATE = 20;
     /** By train. Flywheel asks from threads of its own. */
@@ -104,6 +104,24 @@ public final class PassageView {
     static boolean isUnderway(UUID train) {
         Passing passing = RUNNING.get(train);
         return passing != null && (passing.step == Step.LEAVES || passing.step == Step.BETWEEN);
+    }
+
+    /** The tick from which on specks come to that wagon, counted from the station. */
+    private static int comeFrom(int place) {
+        return COME_FROM + Math.min(LATEST, LATER * place);
+    }
+
+    /** What that tick before a train goes adds to the specks round one of its wagons. */
+    static void gather(Swarm swarm, ClientLevel level, int tick, int place, int wagons) {
+        int from = comeFrom(place);
+        if (tick >= from)
+            swarm.gather(level, Mth.clamp((float) (tick - from) / (COME_TO - from), 0, 1), wagons, LAND_FROM - tick, LAND_TO - tick);
+    }
+
+    /** The part of the specks that are up at the other station at that tick before a train goes. */
+    static float waiting(int tick) {
+        float part = Math.max(0, (float) (tick - STIRS) / (Step.LEAVES.ticks - STIRS));
+        return part * part;
     }
 
     private static @Nullable Passing of(Entity entity) {
@@ -188,19 +206,19 @@ public final class PassageView {
             boolean here = level.dimension() == ends.from().dimension(), there = level.dimension() == ends.to().dimension();
             if (step == Step.LEAVES && tick >= LIFTS_FROM && tick <= LIFTS_TO) {
                 if (here)
-                    Swarm.lift(level, ends.from().pos(), 1.5);
+                    Swarm.lift(level, Swarm.Air.WORLD, ends.from().pos(), 1.5);
                 if (there)
-                    Swarm.lift(level, ends.to().pos(), 1);
+                    Swarm.lift(level, Swarm.Air.WORLD, ends.to().pos(), 1);
             }
             if (!there || rides)
                 return;
             if (step == Step.LEAVES && tick == LIFTS_FROM)
                 sound(level, Vec3.atCenterOf(ends.to().pos()), ElsewhereSounds.UNSTABLE_STATION_WAKE, 0.3F, 0.8F);
             if (step == Step.BETWEEN || tick >= STIRS) {
-                float part = step == Step.BETWEEN ? 1 : (float) (tick - STIRS) / (step.ticks - STIRS);
+                float part = step == Step.BETWEEN ? 1 : waiting(tick);
                 for (int i = 0; i < ends.stands().size(); i++) {
                     WagonPlace stands = ends.stands().get(i);
-                    ahead.computeIfAbsent(i, wagon -> new Swarm(stands)).await(level, part * part, ends.stands().size());
+                    ahead.computeIfAbsent(i, wagon -> new Swarm(stands)).await(level, part, ends.stands().size());
                 }
             }
         }
@@ -221,9 +239,8 @@ public final class PassageView {
             if (rides)
                 RiderView.closes(id, tick);
             seen.forEach((place, wagon) -> {
-                int from = COME_FROM + Math.min(LATEST, LATER * place);
-                if (tick >= from)
-                    around.computeIfAbsent(place, any -> swarm(wagon)).gather(level, Mth.clamp((float) (tick - from) / (COME_TO - from), 0, 1), train.carriages.size(), LAND_FROM - tick, LAND_TO - tick);
+                if (tick >= comeFrom(place))
+                    gather(around.computeIfAbsent(place, any -> swarm(wagon)), level, tick, place, train.carriages.size());
             });
             if (tick == LIFTS_FROM)
                 sound(level, ElsewhereSounds.UNSTABLE_STATION_WAKE, rides ? 0.2F : 0.5F, 0.7F);
